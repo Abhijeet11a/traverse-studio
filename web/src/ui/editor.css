@@ -1,0 +1,247 @@
+dialog.editing {
+  width: min(830px, 96vw);
+  max-height: 96dvh;
+}
+#film-editor {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 20px;
+}
+.edit-monitor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  gap: 13px;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 45% 35%, #275366, #0c2033);
+  min-width: 0;
+}
+.edit-monitor canvas {
+  width: min(100%, 245px);
+  height: auto;
+  aspect-ratio: 9/16;
+  box-shadow: 0 5px 20px #17321c29;
+}
+.edit-monitor input {
+  width: 92%;
+  accent-color: var(--green);
+}
+.edit-controls {
+  min-width: 0;
+}
+.edit-controls .field {
+  margin: 7px 0;
+}
+.edit-controls .field input,
+.edit-controls .field select {
+  height: 36px;
+  padding-block: 5px;
+}
+.edit-controls .form-grid {
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.edit-controls .timing {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.edit-controls .field input[type='color'] {
+  padding: 3px;
+  cursor: pointer;
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.looks button {
+  padding: 4px 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.looks button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--sink);
+}
+.swatch {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+  font:
+    600 24px Georgia,
+    serif;
+  background: linear-gradient(125deg, #eae8d3 50%, #c0d9dd 51%);
+  color: #265649;
+}
+.swatch.pulse {
+  background: repeating-radial-gradient(
+    ellipse at 90% 100%,
+    #112448,
+    #112448 8px,
+    #1b3354 9px,
+    #112448 10px
+  );
+  color: #cbff48;
+  font: bold 25px Arial;
+}
+.swatch.print {
+  background: linear-gradient(45deg, #f4c077, #ffebce);
+  color: #ad482a;
+  font: italic 26px Georgia;
+}
+.swatch.electric {
+  background-color: #213fc3;
+  background-image:
+    linear-gradient(#ffffff33 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff33 1px, transparent 1px);
+  background-size: 11px 11px;
+  font: 22px monospace;
+  color: white;
+}
+.checks {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 0.86rem;
+}
+.checks input {
+  accent-color: var(--green);
+}
+.result-video {
+  display: block;
+  max-height: 38dvh;
+  width: 100%;
+  background: #15271e;
+  border-radius: 7px;
+}
+a.button {
+  text-decoration: none;
+}
+.form-grid > * {
+  min-width: 0;
+}
+.file-drop strong {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  #film-editor {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  dialog.editing #dialog-body {
+    padding: 12px;
+  }
+  .edit-monitor {
+    position: sticky;
+    top: 65px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 75px;
+    padding: 8px;
+    gap: 8px;
+  }
+  .edit-monitor canvas {
+    grid-column: 1/-1;
+    width: auto;
+    height: 24dvh;
+    justify-self: center;
+  }
+  .edit-monitor input {
+    justify-self: center;
+  }
+  .looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2px;
+  }
+  .looks button {
+    font-size: 0.8rem;
+  }
+  .swatch {
+    height: 32px;
+  }
+  .dialog-actions {
+    flex-wrap: wrap;
+  }
+}
+#sound-panel {
+  padding: 7px 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#sound-panel summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.edit-monitor .button {
+  color: white;
+  background: #ffffff14;
+  border-color: #ffffff29;
+}
+.checks label {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+.looks button {
+  display: block;
+  font-size: 0.8rem;
+}
+.looks button span {
+  width: 100%;
+}
+.swatch.voyage {
+  background: linear-gradient(150deg, #a5d5e4, #15405a);
+  color: white;
+  font: 500 24px var(--display);
+}
+
+.edit-tabs {
+  margin: 0 0 18px;
+}
+.edit-tabs button[aria-pressed='true'] {
+  background: var(--shell);
+  box-shadow: var(--soft);
+  color: var(--accent);
+}
+.edit-controls {
+  display: flex;
+  flex-direction: column;
+}
+.edit-controls .dialog-actions {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.edit-monitor input {
+  accent-color: #79f3d9;
+}
+@media (max-width: 650px) {
+  .edit-controls .looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .edit-controls .dialog-actions {
+    position: sticky;
+    bottom: -12px;
+    z-index: 3;
+    background: var(--shell);
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .edit-controls .looks button {
+    min-height: 58px;
+  }
+  .edit-tabs {
+    margin-bottom: 9px;
+  }
+  .edit-monitor {
+    position: static;
+  }
+}

@@ -1,0 +1,238 @@
+.nearby-head,
+.poi-summary,
+.poi-row,
+.poi-row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.discover {
+  width: min(560px, 96vw);
+  max-height: 94dvh;
+}
+.discover #dialog-body {
+  padding: 16px 20px;
+}
+.nearby-head {
+  background: var(--sink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  justify-content: space-between;
+  padding: 12px 15px;
+}
+.nearby-head strong {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.nearby-head p,
+.poi-summary,
+.poi-row small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+#poi-enable {
+  appearance: none;
+  flex: none;
+  background: #9aa99d;
+  border-radius: 20px;
+  padding: 3px;
+  width: 42px;
+  height: 24px;
+  cursor: pointer;
+}
+#poi-enable:checked {
+  background: var(--accent);
+}
+#poi-enable:before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: white;
+  box-shadow: 0 1px 3px #152e3022;
+  border-radius: 50%;
+}
+#poi-enable:checked:before {
+  transform: translateX(18px);
+}
+.nearby-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+}
+.nearby-controls .field {
+  margin: 8px 0 0;
+  min-width: 0;
+}
+.nearby-controls .field input,
+.nearby-controls .field select {
+  height: 37px;
+  padding-block: 6px;
+}
+.poi-summary {
+  min-height: 37px;
+  gap: 12px;
+}
+.poi-summary span {
+  margin-right: auto;
+}
+.poi-row {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  min-height: 53px;
+  padding: 6px 3px;
+}
+.poi-row label {
+  flex: 1;
+  cursor: pointer;
+  min-width: 0;
+}
+.poi-row input {
+  accent-color: var(--green);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+}
+.poi-row strong {
+  font-size: 0.9rem;
+  display: block;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.poi-row small {
+  display: block;
+  margin-top: 2px;
+}
+.poi-row a {
+  font-size: 0.8rem;
+  text-underline-offset: 3px;
+}
+.poi-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: #fae8f1;
+  color: #ac446e;
+}
+.poi-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.poi-icon.Museum {
+  background: #f0eafc;
+  color: #7155ba;
+}
+.poi-icon.Heritage {
+  background: #ffeddc;
+  color: #bb552e;
+}
+.poi-icon.Nature {
+  background: #e0f1e9;
+  color: #247453;
+}
+.poi-icon.Viewpoint {
+  background: #e2f0fc;
+  color: #166f9c;
+}
+#poi-list {
+  max-height: min(330px, 39dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.empty-sights {
+  padding: 24px 8px;
+}
+.discover .dialog-actions {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.discover .hint {
+  margin: 0;
+}
+.poi-summary .text-btn {
+  font-size: 0.8rem;
+}
+@media (max-width: 530px) {
+  .discover #dialog-body {
+    padding: 12px;
+  }
+  .poi-row label,
+  .poi-summary {
+    gap: 6px;
+  }
+  .poi-summary,
+  .poi-summary .text-btn,
+  .poi-row small {
+    font-size: 0.74rem;
+  }
+  .poi-icon {
+    display: none;
+  }
+  .discover .dialog-actions .hint {
+    max-width: 47%;
+  }
+  .nearby-head p {
+    font-size: 0.76rem;
+  }
+}
+.discover .dialog-bar {
+  padding-block: 10px;
+}
+.discover .dialog-actions {
+  position: sticky;
+  bottom: -1px;
+  background: var(--shell);
+  padding: 10px 0 5px;
+}
+.discover #dialog-body {
+  padding-bottom: 6px;
+}
+@media (max-width: 530px) {
+  .discover #poi-list {
+    max-height: 30dvh;
+  }
+  .discover .dialog-actions {
+    padding-bottom: 7px;
+  }
+  .discover .nearby-controls .field {
+    margin-top: 5px;
+  }
+}
+#poi-enable:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.discover .poi-row {
+  padding-block: 10px;
+}
+.discover .poi-row small {
+  line-height: 1.35;
+}
+.discover .nearby-head p {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+.discover .poi-row label:has(input:checked) strong {
+  color: var(--accent);
+}
+
+.poi-row a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.poi-row label {
+  min-height: 44px;
+}
+.poi-row label > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.discover .poi-row small {
+  font-size: 0.81rem;
+}

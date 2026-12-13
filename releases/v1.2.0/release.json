@@ -1,0 +1,10 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-13",
+  "title": "Visited places",
+  "changes": [
+    "Choose attractions matched to recorded Timeline visits within 50 km of each stay. Reimport older projects to find matches.",
+    "Keep selections separate on return trips. Review visit date, duration and match details before adding a sight.",
+    "Add Android release signing, testing and version consistency checks."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-13",
+  "title": "Nearby places",
+  "changes": [
+    "Explore sightseeing listings within 50 km by city, country or category.",
+    "Select nearby landmarks and reveal them as the map zooms in during playback and MP4 export."
+  ]
+}

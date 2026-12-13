@@ -1,0 +1,12 @@
+GeoNames geographical database
+https://www.geonames.org/
+
+The bundled cities1000.tsv is derived from the GeoNames cities1000 extract,
+downloaded from https://download.geonames.org/export/dump/cities1000.zip
+on 2026-12-12. Source information: https://www.geonames.org/export/
+
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+This edition retains names, selected ASCII spellings, country codes and
+coordinates, in descending population order. GeoNames provides its data as is.

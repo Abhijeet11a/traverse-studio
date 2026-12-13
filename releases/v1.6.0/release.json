@@ -1,0 +1,10 @@
+{
+  "version": "1.6.0",
+  "date": "2026-12-14",
+  "title": "Full-year trip pacing",
+  "changes": [
+    "Choose Full year to slow selected trips while keeping every stay.",
+    "Choose Trips only to make a separate cut. Review the screen time before export.",
+    "Includes the Timeline import fix from v1.5.1."
+  ]
+}

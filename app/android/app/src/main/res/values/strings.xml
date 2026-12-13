@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Traverse</string>
+    <string name="title_activity_main">Traverse</string>
+    <string name="package_name">studio.traverse.recap</string>
+    <string name="custom_url_scheme">studio.traverse.recap</string>
+</resources>

@@ -1,0 +1,160 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2026-01-01T08:00:00Z",
+      "endTime": "2026-01-01T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Example hotel",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "48.8566°, 2.3522°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-01-02T08:00:00Z",
+      "endTime": "2026-01-02T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "La Tour Eiffel",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "48.8583°, 2.2944°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-01-03T08:00:00Z",
+      "endTime": "2026-01-03T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Musée du Louvre",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "48.86109°, 2.33575°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-04-01T08:00:00Z",
+      "endTime": "2026-04-01T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Example hotel",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "41.89193°, 12.51133°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-04-02T08:00:00Z",
+      "endTime": "2026-04-02T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Colosseum",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "41.89059°, 12.49156°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-04-03T08:00:00Z",
+      "endTime": "2026-04-03T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Trevi Fountain",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "41.90087°, 12.48317°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-07-01T08:00:00Z",
+      "endTime": "2026-07-01T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Example hotel",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "28.6139°, 77.209°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-07-02T08:00:00Z",
+      "endTime": "2026-07-02T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "India Gate",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "28.61286°, 77.22931°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-07-03T08:00:00Z",
+      "endTime": "2026-07-03T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Red Fort",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "28.65583°, 77.24028°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-10-01T08:00:00Z",
+      "endTime": "2026-10-01T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Example hotel",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "35.6895°, 139.69171°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-10-02T08:00:00Z",
+      "endTime": "2026-10-02T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Tokyo Tower",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "35.65861°, 139.74556°"
+          }
+        }
+      }
+    },
+    {
+      "startTime": "2026-10-03T08:00:00Z",
+      "endTime": "2026-10-03T08:45:00Z",
+      "visit": {
+        "topCandidate": {
+          "name": "Tokyo Skytree",
+          "probability": 0.97,
+          "placeLocation": {
+            "latLng": "35.71014°, 139.81083°"
+          }
+        }
+      }
+    }
+  ]
+}

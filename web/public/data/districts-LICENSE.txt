@@ -1,0 +1,11 @@
+District boundaries from geoBoundaries gbOpen IND ADM2 (IND-ADM2-76128533, 2021).
+Source: Pathways Data Pvt. Ltd., lgdirectory.gov.in via W. & M. geoLab.
+https://www.geoboundaries.org/
+https://github.com/wmgeolab/geoBoundaries/tree/main/releaseData/gbOpen/IND/ADM2
+The urban extract (clipped polygons rounded to five decimal places, indexed
+with city centres from GeoNames under CC BY 4.0, see cities-LICENSE.txt)
+is available under the Open Data Commons Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Rebuild with scripts/districts.py. Districts are approximate and are not
+municipal limits. New Town reference point from
+https://en.wikipedia.org/wiki/New_Town,_Kolkata

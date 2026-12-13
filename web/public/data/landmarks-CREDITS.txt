@@ -1,0 +1,17 @@
+Nearby places — December 2026
+
+Sight names and coordinates are extracted from English Wikivoyage contributors'
+geotagged sightseeing and selected activity listings. Each Guide link opens
+the source article, whose history identifies the authors.
+https://en.wikivoyage.org/wiki/Wikivoyage:Copyleft
+https://dumps.wikimedia.org/enwikivoyage/latest/
+
+The derived catalog is available under Creative Commons Attribution-ShareAlike 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Traverse removes descriptions, filters incomplete records, merges repeat IDs,
+assigns categories from names, and ranks listings by available references.
+Country labels use Natural Earth administrative polygons and nearest land for
+offshore points. Boundaries and coverage are approximate.
+https://www.naturalearthdata.com/
+

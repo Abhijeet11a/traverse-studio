@@ -1,0 +1,8 @@
+{
+  "version": "1.5.1",
+  "date": "2026-12-14",
+  "title": "Timeline import fix",
+  "changes": [
+    "Fixed a district lookup error that could interrupt Timeline imports on the local web server."
+  ]
+}

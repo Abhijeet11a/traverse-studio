@@ -1,0 +1,8 @@
+{
+  "version": "1.1.1",
+  "date": "2026-12-13",
+  "title": "Reliable film export",
+  "changes": [
+    "Copy rendered pixels before encoding and verify exported video frames in the browser test."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-13",
+  "title": "Travel films, worldwide",
+  "changes": [
+    "Import on-device Google Timeline, legacy Takeout history, or a CSV itinerary with offline city lookup.",
+    "Edit stays and explore a route on the atlas before scrubbing the portrait film.",
+    "Render 1080 × 1920 H.264 films with an equal-month calendar clock, in the browser or from the command line.",
+    "Choose Atlas, Night Shift, Postcard or Blueprint. Add titles, per-stop captions, custom route colors and optional music.",
+    "Install the offline web editor, or build from the Android and iOS projects. Share completed videos on supported devices."
+  ]
+}

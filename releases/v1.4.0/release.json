@@ -1,0 +1,10 @@
+{
+  "version": "1.4.0",
+  "date": "2026-12-13",
+  "title": "A journey in three views",
+  "changes": [
+    "Explore a new global demo and adaptive day and night maps.",
+    "Move between Journey, Itinerary and Film without losing your place.",
+    "Use the new editorial timeline, appearance controls and cinematic player on web and Android."
+  ]
+}

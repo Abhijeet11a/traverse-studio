@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f9f9" />
+    <script>
+      (() => {
+        let mode;
+        try {
+          mode = localStorage.getItem('traverse.appearance');
+        } catch {}
+        const root = document.documentElement;
+        root.dataset.mode = ['dark', 'light'].includes(mode) ? mode : 'system';
+        const dark =
+          mode === 'dark' ||
+          (root.dataset.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.style.colorScheme = root.dataset.theme;
+        root.style.backgroundColor = dark ? '#091627' : '#f7f9f9';
+        document.querySelector('meta[name=theme-color]').content = root.style.backgroundColor;
+      })();
+    </script>
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <meta
+      name="description"
+      content="Edit your travel itinerary and turn your Google Timeline into a private year-in-review film."
+    />
+    <link rel="icon" href="/traverse.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Traverse — Recap studio</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <header class="appbar glass">
+      <a class="brand" href="#studio" aria-label="Traverse home"
+        ><svg viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="var(--accent)" d="M1 32 17 5l7 12-6 10-1.6-3.2L11 32Z" />
+          <path fill="var(--blue)" d="m20 32 9.5-16.8L39 32Z" /></svg
+        >Traverse</a
+      >
+      <nav aria-label="Workspace" id="workspace-nav">
+        <a href="#studio" id="studio-nav"><i data-icon="map"></i>Journey</a>
+        <a href="#itinerary" id="itinerary-nav"><i data-icon="route"></i>Itinerary</a>
+        <a href="#film" id="film-nav"><i data-icon="clapper"></i>Film</a>
+      </nav>
+      <div class="header-right">
+        <div class="disclosure">
+          <button
+            class="icon-button"
+            id="theme"
+            aria-label="Appearance"
+            title="Appearance"
+            aria-expanded="false"
+            aria-controls="theme-panel"
+          >
+            <i data-icon="system"></i>
+          </button>
+          <div class="popup glass" id="theme-panel" role="group" aria-label="Appearance" hidden>
+            <strong>Appearance</strong>
+            <button data-scheme="system"><i data-icon="system"></i>System</button
+            ><button data-scheme="light"><i data-icon="light"></i>Light</button
+            ><button data-scheme="dark"><i data-icon="dark"></i>Dark</button>
+          </div>
+        </div>
+        <div class="disclosure">
+          <button
+            class="icon-button"
+            id="more"
+            title="More options"
+            aria-label="More options"
+            aria-expanded="false"
+            aria-controls="more-panel"
+          >
+            <i data-icon="more"></i>
+          </button>
+          <div class="popup glass" id="more-panel" hidden>
+            <button id="return-trip" hidden><i data-icon="route"></i>Back to my trip</button
+            ><button id="menu-import"><i data-icon="upload"></i>Import timeline</button
+            ><button id="menu-export"><i data-icon="send"></i>Export film</button>
+            <button id="help"><i data-icon="help"></i>Studio guide</button
+            ><a href="#releases" id="releases-nav"><i data-icon="layers"></i>Releases</a>
+          </div>
+        </div>
+        <button class="button" id="import">
+          <i data-icon="upload"></i><span>Import<span class="wide"> timeline</span></span>
+        </button>
+        <button class="button" id="export">
+          <i data-icon="send"></i><span>Export<span class="wide"> film</span></span>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="shell">
+      <section id="studio-view">
+        <div class="page-heading">
+          <div class="heading-copy">
+            <h1 id="view-title">My year in motion</h1>
+            <span id="source"></span>
+          </div>
+          <button id="year-button" title="Import another year" aria-label="Choose import year">
+            <i data-icon="calendar"></i><span id="year-label">2026</span
+            ><i data-icon="chevron-down"></i>
+          </button>
+        </div>
+        <div class="workbench">
+          <section class="map-card" aria-label="Journey map">
+            <div class="map-surface" id="map-surface">
+              <button id="nearby" class="glass"><i data-icon="pin"></i>Visited places</button>
+              <canvas
+                id="atlas"
+                aria-label="Map of your itinerary. Drag to pan and use the zoom buttons."
+              ></canvas>
+              <div class="atlas-controls">
+                <button class="map-key" id="map-expand" aria-label="Expand map" title="Expand map">
+                  <i data-icon="maximize"></i>
+                </button>
+                <div class="zoom-stack">
+                  <button class="map-key" id="zoom-in" aria-label="Zoom in">
+                    <i data-icon="plus"></i></button
+                  ><button class="map-key" id="zoom-out" aria-label="Zoom out">
+                    <i data-icon="minus"></i>
+                  </button>
+                </div>
+                <button
+                  class="map-key"
+                  id="map-reset"
+                  aria-label="Fit route to map"
+                  title="Fit route to map"
+                >
+                  <i data-icon="locate"></i>
+                </button>
+              </div>
+              <div class="map-legend"><span></span>Route <b></b>Stay</div>
+              <span id="map-loading" class="map-loading" role="status">Loading atlas…</span>
+              <div id="map-empty" hidden>
+                <h2>Where did you go?</h2>
+                <button id="first-stay" class="button primary">Add first stay</button>
+              </div>
+            </div>
+            <div class="stats">
+              <div>
+                <strong><i data-icon="route"></i><span id="stat-distance">—</span></strong
+                ><small>Route distance</small>
+              </div>
+              <div>
+                <strong><i data-icon="pin"></i><span id="stat-places">—</span></strong
+                ><small>Places</small>
+              </div>
+              <div>
+                <strong><i data-icon="calendar"></i><span id="stat-stays">—</span></strong
+                ><small>Stays</small>
+              </div>
+            </div>
+          </section>
+          <section class="preview-card" aria-labelledby="preview-heading">
+            <div class="card-header">
+              <h2 id="preview-heading"><i data-icon="clapper"></i>Film preview</h2>
+              <button class="button small" id="settings" aria-label="Edit film" title="Edit film">
+                <i data-icon="sliders"></i>Edit film
+              </button>
+            </div>
+            <div class="monitor" id="monitor">
+              <div class="portrait" id="portrait">
+                <canvas
+                  id="film"
+                  width="360"
+                  height="640"
+                  aria-label="Animated travel film preview"
+                ></canvas>
+                <button class="poster" id="poster" aria-label="Play preview">
+                  <i data-icon="play"></i>
+                </button>
+              </div>
+              <span class="monitor-meta">9:16</span>
+            </div>
+            <div class="playback">
+              <div class="scrub">
+                <input
+                  type="range"
+                  min="0"
+                  max="1439"
+                  value="0"
+                  id="scrub"
+                  aria-label="Film playhead"
+                />
+              </div>
+              <div class="transport">
+                <button class="icon-button play-button" id="play" aria-label="Play preview">
+                  <i data-icon="play"></i></button
+                ><span class="timecode"
+                  ><b id="current-time">00:00</b> / <span id="total-time">00:24</span></span
+                ><button
+                  class="icon-button"
+                  id="preview-expand"
+                  aria-label="Expand preview"
+                  title="Expand preview"
+                >
+                  <i data-icon="maximize"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section id="itinerary-list" class="itinerary" aria-label="Itinerary">
+            <div class="tabs itinerary-switch" role="group" aria-label="Itinerary view">
+              <button id="all-stays" aria-pressed="true">All stays</button>
+              <button id="trips-toggle" aria-pressed="false">Trips</button>
+            </div>
+            <div id="trip-panel" class="trip-panel" hidden></div>
+            <div id="all-stays-panel">
+              <div class="bar">
+                <span id="row-count"></span
+                ><button id="add-stay" class="button"><i data-icon="plus"></i>Add stay</button>
+              </div>
+              <ol id="stays"></ol>
+              <div class="table-foot">
+                <span id="page-count"></span>
+                <div class="pager">
+                  <button class="icon-button" id="page-prev" aria-label="Previous stays">
+                    <i data-icon="chevron-left"></i></button
+                  ><select id="page-jump" aria-label="Jump to page"></select
+                  ><button class="icon-button" id="page-next" aria-label="Next stays">
+                    <i data-icon="chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="scenes" aria-label="Film scenes">
+            <div class="bar">
+              <h2>Scenes</h2>
+              <span id="scene-count"></span>
+            </div>
+            <button id="film-scope" class="scope-link"></button>
+            <div id="scene-list"></div>
+          </section>
+          <div id="film-dock">
+            <button id="dock-open">
+              <canvas id="thumbnail" width="90" height="160"></canvas
+              ><span>Film preview<small id="dock-time"></small></span></button
+            ><button class="icon-button" id="dock-play" aria-label="Play film">
+              <i data-icon="play"></i></button
+            ><button id="dock-edit"><i data-icon="sliders"></i>Edit</button>
+          </div>
+        </div>
+        <div class="trip-strip" id="trip-strip">
+          <div id="stops-preview"></div>
+          <a href="#itinerary">Full itinerary <i data-icon="chevron-right"></i></a>
+        </div>
+      </section>
+      <section id="release-view" hidden>
+        <div class="page-heading">
+          <div>
+            <h1>Releases</h1>
+            <p>Version history for Traverse Studio.</p>
+          </div>
+        </div>
+        <div id="release-list"></div>
+      </section>
+      <footer>
+        <span
+          ><img src="/traverse.svg" alt="" width="17" height="17" />Traverse Studio
+          <a href="#releases" id="app-version"></a></span
+        ><span><i data-icon="shield"></i>Location data stays on this device</span>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-bar">
+        <h2 id="dialog-title"></h2>
+        <button id="close-dialog" class="icon-button" aria-label="Close dialog">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

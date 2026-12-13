@@ -1,0 +1,7 @@
+{
+  "appId": "studio.traverse.recap",
+  "appName": "Traverse",
+  "webDir": "dist",
+  "android": {"path": "app/android", "allowMixedContent": false},
+  "ios": {"path": "app/ios"}
+}

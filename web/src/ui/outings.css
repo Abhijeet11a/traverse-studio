@@ -1,0 +1,84 @@
+.city-zoom {
+  color: var(--green);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  line-height: 1.4;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.city-zoom:hover {
+  border-color: var(--green);
+}
+.city-zoom[data-on='true'] {
+  background: var(--green);
+  color: var(--inverse);
+}
+.outing-head,
+.outing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.outing-head {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+#outing-list {
+  max-height: 43dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.outing + .outing {
+  border-top: 1px solid var(--line);
+}
+.outing:has(:checked) {
+  background: var(--sink);
+}
+.outing label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+.outing label input {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.outing small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.outing-name {
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  .outing-head,
+  .outing {
+    gap: 7px;
+    padding: 10px 8px;
+  }
+  .outing label {
+    gap: 6px;
+  }
+  .outing-name {
+    font-size: 16px;
+  }
+}
