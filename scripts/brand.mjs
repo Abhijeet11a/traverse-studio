@@ -1,5 +1,5 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { readdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const logo = await loadImage(readFileSync('web/public/traverse.svg'));
 function draw(path, w, h, size, transparent = false) {
@@ -14,6 +14,7 @@ function draw(path, w, h, size, transparent = false) {
 }
 for (const size of [192, 512]) draw('web/public/icon-' + size + '.png', size, size, size);
 for (const root of ['app/android/app/src/main/res', 'app/ios/App/App/Assets.xcassets']) {
+  if (!existsSync(root)) continue;
   for (const item of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!item.isFile() || !/(^ic_launcher|^splash|^AppIcon).*\.png$/i.test(item.name)) continue;
     const path = join(item.parentPath, item.name);

@@ -21,3 +21,11 @@ app/android/.kotlin/
 .firebase/
 .firebaserc
 .env*
+app/ios/
+docs/android.md
+docs/android-privacy.md
+scripts/sign-windows.ps1
+private/
+Timeline.json
+location-history.json
+*.pem

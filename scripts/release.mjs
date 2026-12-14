@@ -27,11 +27,11 @@ function prepare() {
   if (version.localeCompare(pkg.version, 'en', { numeric: true }) <= 0 || existsSync(dir))
     throw new Error('Choose a new, higher version.');
   const gradle = read(android),
-    project = read(ios);
+    project = existsSync(ios) ? read(ios) : null;
   const build = Number(gradle.match(/versionCode (\d+)/)[1]) + 1;
   if (
     !gradle.includes('versionName "' + pkg.version + '"') ||
-    !project.includes('MARKETING_VERSION = ' + pkg.version + ';')
+    (project !== null && !project.includes('MARKETING_VERSION = ' + pkg.version + ';'))
   )
     throw new Error('Synchronize native versions first.');
   pkg.version = lock.version = lock.packages[''].version = version;
@@ -44,13 +44,10 @@ function prepare() {
         .replace(/versionName "[^"]+"/, 'versionName "' + version + '"')
         .replace(/versionCode \d+/, 'versionCode ' + build),
     ],
-    [
-      ios,
-      project
-        .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = ' + version + ';')
-        .replace(/CURRENT_PROJECT_VERSION = \d+;/g, 'CURRENT_PROJECT_VERSION = ' + build + ';'),
-    ],
   ]);
+  if (project) updates.set(ios, project
+    .replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = ' + version + ';')
+    .replace(/CURRENT_PROJECT_VERSION = \d+;/g, 'CURRENT_PROJECT_VERSION = ' + build + ';'));
   const previous = new Map([...updates.keys()].map((path) => [path, read(path)]));
   mkdirSync(dir);
   try {

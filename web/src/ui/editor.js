@@ -4,6 +4,7 @@ import { buildFilm } from '../core/trips.js';
 import { tripPanel } from './trips.js';
 import { renderFrame } from '../render/mapRenderer.js';
 import { exportTiming } from '../render/exportSettings.js';
+import { formatField, applyFormat } from './formats.js';
 
 export function editFilm(project, player, openDialog, onSave, escape, panel) {
   const draft = {
@@ -61,6 +62,7 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
   const modal = $('dialog');
   // Keep one draft and one preview. Reveal only the controls for the current task.
   const controls = modal.querySelector('.edit-controls');
+  controls.insertAdjacentHTML('afterbegin', formatField('edit-format', draft));
   const trips = document.createElement('div');
   trips.className = 'trip-panel';
   controls.prepend(trips);
@@ -68,6 +70,7 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
     [
       'Look',
       [
+        controls.querySelector('.format-field'),
         controls.querySelector('.looks'),
         $('camera').closest('.form-grid'),
         controls.querySelector('.checks'),
@@ -224,9 +227,30 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
     }
     animation = requestAnimationFrame(tick);
   };
+  const original = { ...draft };
+  $('edit-format').onchange = () => {
+    stop();
+    const fraction = frame / (plan.cfg.duration * draft.fps);
+    if ($('edit-format').value) applyFormat(draft, $('edit-format').value);
+    else for (const key of ['style', 'camera', 'accent', 'duration']) draft[key] = original[key];
+    $('camera').value = draft.camera;
+    $('duration').value = draft.duration;
+    $('accent').value = draft.accent || styles[draft.style].accent;
+    for (const el of modal.querySelectorAll('[data-style]'))
+      el.setAttribute('aria-pressed', String(el.dataset.style === draft.style));
+    compile();
+    frame = Math.round(fraction * plan.cfg.duration * draft.fps);
+    draw();
+  };
+  function customFormat() {
+    for (const key of ['style', 'camera', 'accent', 'duration']) original[key] = draft[key];
+    $('edit-format').selectedIndex = 0;
+    $('edit-format').options[0].textContent = 'Custom · ' + draft.duration + 's';
+  }
   for (const button of modal.querySelectorAll('[data-style]'))
     button.onclick = () => {
       draft.style = button.dataset.style;
+      customFormat();
       draft.accent = styles[draft.style].accent;
       $('accent').value = draft.accent;
       compile();
@@ -248,6 +272,7 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
         : ['fps', 'duration', 'outro'].includes(key)
           ? Number($(key).value)
           : $(key).value;
+      if (['duration', 'camera', 'accent'].includes(key)) customFormat();
       compile();
       frame = Math.round(fraction * plan.cfg.duration * draft.fps);
       draw();

@@ -21,7 +21,7 @@ try {
     await page.waitForTimeout(350);
     await page.screenshot({ path: 'exports/' + id + '.png' });
   };
-  await page.goto(server.resolvedUrls.local[0], { waitUntil: 'networkidle' });
+  await page.goto(server.resolvedUrls.local[0] + '#studio', { waitUntil: 'networkidle' });
   await $('#settings:enabled').waitFor({ state: 'attached' });
   await click('#import');
   await click('#paste-tab');

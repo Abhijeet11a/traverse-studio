@@ -34,6 +34,20 @@ public class StudioInstallTest {
     }
 
     @Test
+    public void startsWithFilmChoicesAndPresets() throws Exception {
+        try (ActivityScenario<MainActivity> launch = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(launch, "document.querySelector('#welcome:not([hidden]) [data-start=paste]')?.onclick");
+            evaluate(launch, "document.querySelector('[data-start=paste]').click()");
+            waitFor(launch, "document.querySelector('#paste-pane:not([hidden])') && document.querySelector('#start-format')?.options.length === 5");
+            evaluate(launch, "document.querySelector('#close-dialog').click();document.querySelector('#explore').click()");
+            waitFor(launch, "document.body.dataset.view === 'studio' && document.querySelector('#settings:enabled')");
+            evaluate(launch, "document.querySelector('#settings').click();const preset=document.querySelector('#edit-format');preset.value='print';preset.dispatchEvent(new Event('change'))");
+            waitFor(launch, "document.querySelector('#duration').value === '45' && document.querySelector('#camera').value === 'fixed'");
+            evaluate(launch, "document.querySelector('#close-dialog').click()");
+        }
+    }
+
+    @Test
     public void importsDemoAndOptsIntoOneVisit() throws Exception {
         try (ActivityScenario<MainActivity> launch = ActivityScenario.launch(MainActivity.class)) {
             waitFor(launch, "document.querySelector('#import:enabled')?.onclick");

@@ -18,7 +18,7 @@ try {
     console.log(e.message);
   });
   page.setDefaultTimeout(15000);
-  const url = server.resolvedUrls.local[0];
+  const url = server.resolvedUrls.local[0] + '#studio';
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.locator('#settings:enabled').waitFor();
   await mkdir('exports', { recursive: true });

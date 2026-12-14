@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const read = (path) => readFileSync(path, 'utf8');
 test('latest release, web and native version counters agree', () => {
   const { version } = JSON.parse(read('package.json'));
@@ -16,7 +16,9 @@ test('latest release, web and native version counters agree', () => {
   assert.equal(gradle.match(/versionName "([^"]+)"/)[1], version);
   const build = Number(gradle.match(/versionCode (\d+)/)[1]);
   assert.ok(build >= releases.length);
-  const project = read('app/ios/App/App.xcodeproj/project.pbxproj');
+  const path = 'app/ios/App/App.xcodeproj/project.pbxproj';
+  if (!existsSync(path)) return;
+  const project = read(path);
   for (const [key, current] of [
     ['MARKETING_VERSION', version],
     ['CURRENT_PROJECT_VERSION', String(build)],

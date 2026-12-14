@@ -1,0 +1,175 @@
+[data-welcome] body {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+[data-welcome] .appbar {
+  width: 100%;
+  margin-block: 0;
+  padding-inline: 0;
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  justify-content: space-between;
+}
+[data-welcome] :is(#workspace-nav,#import,#export,#new-film,#menu-import,#menu-export,#return-trip) {
+  display: none;
+}
+[data-welcome] #main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  margin: auto;
+  overflow: visible;
+  padding: 0;
+}
+[data-welcome] footer {
+  margin: 0;
+  padding-top: 20px;
+}
+#welcome {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(370px, 1fr);
+  background: var(--shell);
+  margin-top: 16px;
+  min-height: min(74vh, 630px);
+  border-radius: 26px;
+  box-shadow: 0 0 0 1px var(--line), var(--soft);
+  overflow: hidden;
+}
+.travel-print {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #154b59;
+  color: white;
+}
+.travel-print::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 55%, #021d32dd 100%), url('/passage.svg') center 45% / cover;
+}
+[data-theme='dark'] .travel-print::before {
+  filter: saturate(.87) brightness(.79);
+}
+.print-title {
+  position: absolute;
+  left: 8%;
+  bottom: 8%;
+  font: 500 clamp(3.5rem, 6.4vw, 7rem)/.96 var(--display);
+  letter-spacing: -.056em;
+  text-shadow: 0 3px 20px #0524364d;
+}
+.print-title em {
+  color: #ffdfae;
+}
+.start-options {
+  align-self: center;
+  width: min(80%, 480px);
+  margin: auto;
+  padding: 42px 0;
+}
+.start-options h1 {
+  font: 560 clamp(2.5rem,4.2vw,4.5rem)/1.06 var(--display);
+  letter-spacing: -.055em;
+  outline: 0;
+}
+.start-options p {
+  color: var(--muted);
+  margin: 4px 0 24px;
+}
+#resume {
+  margin: 0 0 18px;
+  width: 100%;
+}
+.entry-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr) 20px;
+  padding: clamp(18px, 2.8vh, 32px) 4px;
+  gap: 16px;
+  text-align: left;
+  font: 640 clamp(1rem,1.42vw,1.28rem)/1.25 var(--ui);
+  letter-spacing: -.032em;
+  border-top: 1px solid var(--line);
+  transition: color .18s ease;
+}
+.entry-list button:last-child {border-bottom: 1px solid var(--line)}
+.entry-list button:hover {background: transparent}
+.entry-list button > :first-child {
+  width: 46px;
+  height: 46px;
+  background: var(--sink);
+  color: var(--accent);
+  border-radius: 50%;
+  padding: 11px;
+}
+.entry-list button:nth-child(2) > :first-child {
+  background: #458dd51c;
+  color: var(--blue);
+}
+.entry-list button:nth-child(3) > :first-child {
+  background: #ea915820;
+  color: #aa5421;
+}
+[data-theme='dark'] .entry-list [data-start='manual'] > :first-child {color:#ffbd8c}
+.entry-list button > :last-child {
+  color: var(--muted);
+  transition: transform .2s ease;
+}
+.entry-list button:hover > :last-child {
+  transform: translateX(4px);
+}
+.entry-list small {
+  display: block;
+  color: var(--muted);
+  font: 420 .88rem/1.4 var(--ui);
+  letter-spacing: -.005em;
+  margin-top: 5px;
+}
+#explore {
+  margin: 18px auto 0;
+}
+@media(max-width:839px) {
+  #welcome {grid-template-columns: 1fr;grid-template-rows: minmax(170px,30svh) 1fr; margin-top:9px; border-radius:19px}
+  .travel-print::before {
+    background-image:linear-gradient(transparent 36%, #021d32da 100%),url('/passage.svg');
+    background-position: center 41%;
+  }
+  .print-title {font-size:clamp(2.4rem, 9vw, 3.7rem); left:6%; bottom:10%}
+  .start-options {width:min(89%,510px);padding:26px 0 8px}
+  .start-options h1 {font-size:2.3rem}
+  .start-options p {font-size:.9rem;margin:0 0 14px}
+  .entry-list button {grid-template-columns:38px minmax(0,1fr) 16px;padding:16px 0;gap:11px}
+  .entry-list button > :first-child {height:38px;width:38px;padding:9px}
+  .entry-list small {font-size:.81rem}
+  #explore {margin-top:8px}
+  [data-welcome] footer {padding-top:15px}
+}
+@media(max-width:380px) {
+  #welcome {grid-template-rows:155px auto}
+  .entry-list button {gap:7px;font-size:.94rem;padding:12px 0}
+  .entry-list small {font-size:.78rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .travel-print::before {animation: arrival 1.45s cubic-bezier(.2,.7,.15,1) both}
+  .start-options, .print-title {animation: reveal .55s .16s ease both}
+  @keyframes arrival {from{transform:scale(1.08); opacity:.45}}
+  @keyframes reveal {from{transform:translateY(10px);opacity:0}}
+  [data-welcome][data-intro] body:before {
+    content:'';
+    position:fixed;
+    inset:0;
+    z-index:100;
+    pointer-events:none;
+    background: #082037 url('/traverse.svg') center/76px no-repeat;
+    animation: curtain .78s ease-in forwards;
+  }
+  @keyframes curtain {0%,30%{opacity:1}100%{opacity:0;visibility:hidden}}
+}

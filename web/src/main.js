@@ -7,6 +7,8 @@ import { addSoundtrack, activeMusic, setMusic } from './render/music.js';
 import { editFilm } from './ui/editor.js';
 import { canShareFilm, shareFilm, nativeApp } from './ui/share.js';
 import './ui/studio.css';
+import './ui/welcome.css';
+import { formatField, applyFormat } from './ui/formats.js';
 import { icon, loadIcons } from './ui/icons.js';
 import { demoJourney } from './data/demo.js';
 import { bindMenus } from './ui/appearance.js';
@@ -117,8 +119,10 @@ const shortDate = new Intl.DateTimeFormat(undefined, {
   timeZone: 'UTC',
 });
 const qty = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
-const view = () =>
-  ['#itinerary', '#film', '#releases'].includes(location.hash) ? location.hash.slice(1) : 'studio';
+const view = () => {
+  if (!location.hash || location.hash === '#home') return 'home';
+  return ['#itinerary', '#film', '#releases'].includes(location.hash) ? location.hash.slice(1) : 'studio';
+};
 let activeStay = 0;
 function period(s) {
   const end = new Date(s.end);
@@ -343,10 +347,10 @@ function btn(label, id, primary = false, type = 'button') {
 }
 const errors = '<p class="error" id="form-error" role="alert"></p>';
 
-function importDialog() {
+function importDialog(start) {
   let mode = 'file';
   openDialog(
-    'Import timeline',
+    start === 'paste' ? 'Plan an itinerary' : start === 'manual' ? 'Enter trips manually' : 'Import timeline',
     '<p class="intro">Choose a year to read from your file. Timeline stays require 15 stationary minutes. A new import replaces your saved trip. Demos open separately.</p><form id="import-form"><div class="tabs" role="tablist" aria-label="Timeline source"><button type="button" role="tab" id="file-tab" aria-selected="true">Upload file</button><button type="button" role="tab" id="paste-tab" aria-selected="false">Paste itinerary</button><button type="button" role="tab" id="manual-tab" aria-selected="false">Manual</button></div><div id="file-pane"><label class="file-drop">' +
       icon('upload') +
       '<strong id="file-name">Choose or drop a timeline</strong><small>Google Timeline JSON, Takeout JSON, or CSV</small><input id="file" type="file" accept=".json,.csv,.txt,.tsv" aria-label="Choose timeline file"></label>' +
@@ -368,7 +372,8 @@ function importDialog() {
         <h3>Back in Traverse</h3>
         <p>If you’re on a computer, first transfer the file privately. Select <strong>Choose or drop a timeline</strong> above, pick the JSON, set the <strong>Recap year</strong> and select <strong>Import itinerary</strong>. Your file is read on this device.</p>
       </details>
-      <p class="hint">No file? Choose <strong>Manual</strong> above to add your own trips.</p></div><div id="paste-pane" hidden>` +
+      <p class="hint">No file? Choose <strong>Manual</strong> above to add your own trips.</p></div><div id="paste-pane" hidden>
+      <p class="hint">Use one line per stay. For example, 2026-04-10 to 2026-04-14: Paris. Match the recap year to your plans.</p>` +
       field(
         'Itinerary CSV or text',
         '<textarea id="paste" rows="5" placeholder="start,end,place&#10;2026-01-01,2026-02-01,Paris&#10;2026-02-01,2026-03-14,Tokyo"></textarea>',
@@ -391,6 +396,7 @@ function importDialog() {
         '<input id="radius" required type="number" min="0" max="1000" step="0.1" value="25">',
       ) +
       '</div>' +
+      formatField('start-format', project.settings) +
       errors +
       '<div class="dialog-actions spread"><button type="button" class="text-btn" id="load-sample">Global demo</button><button type="button" class="text-btn" id="load-visits">Visit demo</button><button type="button" class="text-btn" id="load-world">World tour</button>' +
       btn('Import itinerary', 'submit-import', true, 'submit') +
@@ -398,15 +404,26 @@ function importDialog() {
   );
   function tab(next) {
     mode = next;
+    if (typeof start === 'string') {
+      $('dialog-title').textContent = { file: 'Import timeline', paste: 'Plan an itinerary', manual: 'Enter trips manually' }[mode];
+    }
     for (const t of ['file', 'paste', 'manual']) {
       $(t + '-pane').hidden = t !== next;
       $(t + '-tab').setAttribute('aria-selected', String(t === next));
     }
     $('radius').disabled = mode === 'manual';
-    $('submit-import').textContent = mode === 'manual' ? 'Create itinerary' : 'Import itinerary';
+    $('submit-import').textContent = mode === 'manual' ? 'Create itinerary' :
+      mode === 'paste' && typeof start === 'string' ? 'Build itinerary' : 'Import itinerary';
     $('form-error').textContent = '';
   }
   for (const t of ['file', 'paste', 'manual']) $(t + '-tab').onclick = () => tab(t);
+  if (start === 'manual' || start === 'paste') tab(start);
+  if (typeof start === 'string') {
+    body.querySelector('.intro').textContent = hasSavedTrip()
+      ? 'Starting a new itinerary replaces your saved trip on this device.'
+      : 'Your itinerary stays on this device.';
+    for (const id of ['load-sample', 'load-visits', 'load-world']) $(id).hidden = true;
+  }
   $('file').onchange = () => {
     $('file-name').textContent = $('file').files[0]?.name || 'Choose or drop a timeline';
   };
@@ -452,6 +469,7 @@ function importDialog() {
     const year = Number($('import-year').value),
       file = $('file').files[0];
     if (mode === 'manual') {
+      applyFormat(project.settings, $('start-format').value);
       commit([], 'My itinerary', year);
       stayDialog();
       return;
@@ -471,6 +489,7 @@ function importDialog() {
         radiusKm: Number($('radius').value),
       });
       if (!rows.length) throw new Error('No stays were found in that year.');
+      applyFormat(project.settings, $('start-format').value);
       commit(rows, mode === 'file' ? file.name : 'Pasted itinerary', year);
       const local = rows.filter((s) => s.outings?.length).length;
       notify(
@@ -481,7 +500,7 @@ function importDialog() {
     } finally {
       setBusy(false);
       controls.forEach((el) => (el.disabled = false));
-      submit.textContent = 'Import itinerary';
+      submit.textContent = mode === 'paste' && typeof start === 'string' ? 'Build itinerary' : 'Import itinerary';
     }
   };
 }
@@ -714,10 +733,15 @@ function exportDialog() {
 }
 function route() {
   const current = view();
+  const home = current === 'home';
+  document.documentElement.toggleAttribute('data-welcome', home);
+  $('welcome').hidden = !home;
+  $('resume').hidden = !hasSavedTrip();
+  if (home && document.activeElement !== document.body) $('start-heading').focus({ preventScroll: true });
   document.querySelector('.expanded #preview-expand,.expanded #map-expand')?.click();
   const release = current === 'releases';
   document.body.dataset.view = current;
-  $('studio-view').hidden = release;
+  $('studio-view').hidden = release || home;
   $('release-view').hidden = !release;
   for (const link of ['studio', 'itinerary', 'film', 'releases']) {
     if (link === current) $(link + '-nav').setAttribute('aria-current', 'page');
@@ -773,6 +797,19 @@ $('return-trip').onclick = () => {
   refresh();
 };
 $('menu-import').onclick = importDialog;
+document.querySelector('.skip').onclick = (event) => {
+  event.preventDefault();
+  $('main').focus();
+};
+for (const option of document.querySelectorAll('[data-start]'))
+  option.onclick = () => importDialog(option.dataset.start);
+$('resume').onclick = () => {
+  if (project.demo) Object.assign(project, leaveDemo());
+  activeStay = page = 0;
+  location.hash = 'studio';
+  refresh();
+};
+$('explore').onclick = () => commit(demoJourney(), 'Demo journey', 2026);
 $('menu-export').onclick = () => {
   if (!$('export').disabled) exportDialog();
   else notify('Add a stay and wait for the map to load.');
@@ -853,7 +890,11 @@ route();
 import './ui/editor.css';
 
 if (import.meta.env.PROD && !nativeApp && 'serviceWorker' in navigator) {
+  const controlled = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (controlled) notify('Update ready. Refresh when you’ve finished editing.');
+  });
   navigator.serviceWorker
-    .register('/sw.js')
+    .register('/sw.js', { updateViaCache: 'none' })
     .catch(() => notify('Offline installation unavailable. The studio still works online.'));
 }

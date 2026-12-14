@@ -11,6 +11,11 @@
           mode = localStorage.getItem('traverse.appearance');
         } catch {}
         const root = document.documentElement;
+        if (!location.hash || location.hash === '#home') {
+          root.dataset.welcome = 'true';
+          root.dataset.intro = 'true';
+          addEventListener('hashchange', () => delete root.dataset.intro, { once: true });
+        }
         root.dataset.mode = ['dark', 'light'].includes(mode) ? mode : 'system';
         const dark =
           mode === 'dark' ||
@@ -34,7 +39,7 @@
   <body>
     <a class="skip" href="#main">Skip to workspace</a>
     <header class="appbar glass">
-      <a class="brand" href="#studio" aria-label="Traverse home"
+      <a class="brand" href="#home" aria-label="Traverse home"
         ><svg viewBox="0 0 40 40" aria-hidden="true">
           <path fill="var(--accent)" d="M1 32 17 5l7 12-6 10-1.6-3.2L11 32Z" />
           <path fill="var(--blue)" d="m20 32 9.5-16.8L39 32Z" /></svg
@@ -76,6 +81,7 @@
             <i data-icon="more"></i>
           </button>
           <div class="popup glass" id="more-panel" hidden>
+            <a href="#home" id="new-film"><i data-icon="plus"></i>Start a film</a>
             <button id="return-trip" hidden><i data-icon="route"></i>Back to my trip</button
             ><button id="menu-import"><i data-icon="upload"></i>Import timeline</button
             ><button id="menu-export"><i data-icon="send"></i>Export film</button>
@@ -91,8 +97,30 @@
         </button>
       </div>
     </header>
-    <main id="main" class="shell">
-      <section id="studio-view">
+    <main id="main" class="shell" tabindex="-1">
+      <section id="welcome" aria-labelledby="start-heading" hidden>
+        <div class="travel-print" aria-hidden="true">
+          <div class="print-title">Your travels,<br/><em>in motion.</em></div>
+        </div>
+        <div class="start-options">
+          <h1 id="start-heading" tabindex="-1">Start a film</h1>
+          <p>Choose how to build your journey.</p>
+          <button id="resume" class="button primary" hidden><i data-icon="play"></i>Resume saved trip</button>
+          <div class="entry-list">
+            <button data-start="file">
+              <i data-icon="upload"></i><span>Import Google Timeline<small>Turn recorded visits into a recap.</small></span><i data-icon="chevron-right"></i>
+            </button>
+            <button data-start="paste">
+              <i data-icon="route"></i><span>Plan an itinerary<small>Paste dates and cities to preview your route.</small></span><i data-icon="chevron-right"></i>
+            </button>
+            <button data-start="manual">
+              <i data-icon="pencil"></i><span>Enter trips manually<small>Add destinations one stay at a time.</small></span><i data-icon="chevron-right"></i>
+            </button>
+          </div>
+          <button id="explore" class="text-btn"><i data-icon="play"></i>Explore a sample trip</button>
+        </div>
+      </section>
+      <section id="studio-view" hidden>
         <div class="page-heading">
           <div class="heading-copy">
             <h1 id="view-title">My year in motion</h1>

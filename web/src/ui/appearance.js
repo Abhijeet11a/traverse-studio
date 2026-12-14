@@ -19,7 +19,8 @@ export function bindMenus(redraw) {
       if (open) {
         panel.hidden = false;
         trigger.setAttribute('aria-expanded', 'true');
-        panel.querySelector('[aria-pressed=true],button,a').focus();
+        const items = [...panel.querySelectorAll('button,a')].filter(item => item.getClientRects().length);
+        (items.find(item => item.getAttribute('aria-pressed') === 'true') || items[0])?.focus();
       }
     };
     panel.addEventListener('click', (e) => {

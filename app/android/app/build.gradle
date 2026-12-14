@@ -10,7 +10,7 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 def signingVars = ['TRAVERSE_STORE_FILE','TRAVERSE_STORE_PASSWORD','TRAVERSE_KEY_ALIAS','TRAVERSE_KEY_PASSWORD']
 def signRelease = signingVars.every { System.getenv(it) }
 if (!signRelease && signingVars.any { System.getenv(it) }) {
-    throw new GradleException("Incomplete Traverse signing configuration. See docs/android.md.")
+    throw new GradleException("Incomplete Traverse signing configuration.")
 }
 
 android {
@@ -19,8 +19,8 @@ android {
     defaultConfig {
         applicationId "studio.traverse.recap"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 10
-        versionName "1.6.1"
+        versionCode 11
+        versionName "1.7.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

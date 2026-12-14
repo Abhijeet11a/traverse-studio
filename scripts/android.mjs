@@ -11,7 +11,7 @@ if (!tasks.has(action)) throw new Error('Unknown Android build target');
 if (action === 'signed') {
   for (const key of ['STORE_FILE', 'STORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD']) {
     if (!process.env['TRAVERSE_' + key])
-      throw new Error('Set TRAVERSE_' + key + ' locally. See docs/android.md.');
+      throw new Error('Set TRAVERSE_' + key + ' in your local build environment.');
   }
 }
 const task = tasks.get(action);

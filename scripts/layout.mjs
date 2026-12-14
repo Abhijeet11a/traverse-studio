@@ -22,7 +22,7 @@ try {
     if (/^https?:/.test(req.url()) && !req.url().startsWith(server.resolvedUrls.local[0]))
       errors.push('Nonlocal resource ' + req.url());
   });
-  await page.goto(server.resolvedUrls.local[0], { waitUntil: 'networkidle' });
+  await page.goto(server.resolvedUrls.local[0] + '#studio', { waitUntil: 'networkidle' });
   await $('#settings:enabled').waitFor({ state: 'attached' });
   const settle = () =>
     page.evaluate(async () => {
