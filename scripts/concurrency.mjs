@@ -85,6 +85,11 @@ try {
   assert.equal(await a.locator('#start-export').count(), 0);
   await a.waitForSelector('#cancel-export');
   // C: two independent users export at once with distinguishable runtimes.
+  // Keep the share promise pending without opening an OS share sheet.
+  await b.evaluate(() => {
+    navigator.canShare = () => true;
+    navigator.share = () => new Promise(resolve => { window.finishShare = resolve; });
+  });
   await start(b);
   assert.ok(
     await a.locator('#cancel-export').isVisible(),
@@ -105,6 +110,13 @@ try {
     false,
   );
   console.log('A/B/C/F navigation, isolation, capacity and two MP4s passed');
+  await b.getByRole('button', {name: 'Share film'}).click();
+  assert.ok(await b.isDisabled('#new-export'));
+  await b.click('#close-dialog');
+  await b.click('#film-job');
+  assert.ok(await b.isDisabled('#new-export'));
+  await b.evaluate(() => window.finishShare());
+  await b.waitForSelector('#new-export:enabled');
   await b.click('#close-dialog');
   // D: temporarily remove native encoding and block the local software bundle.
   await a.click('#new-export');
@@ -124,8 +136,7 @@ try {
   await result(a, 2);
   console.log('D software encoder failure and retry passed');
   // E: reloading ends a local worker. Edits persist and the next job can start.
-  await b.click('#film-job');
-  await b.click('#new-export');
+  await b.click('#export');
   await b.click('#start-export');
   await b.waitForSelector('#cancel-export');
   b.once('dialog', (d) => d.accept());

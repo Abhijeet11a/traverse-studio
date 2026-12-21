@@ -4,7 +4,7 @@ Turn your Google Maps Timeline or a planned itinerary into a vertical travel fil
 
 [Open the web app](https://traverse-studio.web.app/) · [Download the Android APK](https://github.com/Abhijeet11a/traverse-studio/releases/download/v1.7.0/Traverse-v1.7.0.apk) · [Latest release](https://github.com/Abhijeet11a/traverse-studio/releases/latest)
 
-![Traverse Studio start screen with choices for Timeline import, itinerary planning and manual entry](docs/start.png)
+![Traverse Studio start screen with choices for Timeline import, itinerary planning and manual entry](docs/atlas-home.jpg)
 
 [Quick start](#quick-start) · [Installation](#installation) · [Timeline export](#get-your-timeline-file) · [Itineraries](#create-an-itinerary-without-google-maps) · [Trip pacing](#choose-which-trips-to-feature) · [Film settings](#film-settings) · [Export](#export-and-share) · [Privacy](#privacy-and-offline-use) · [Troubleshooting](#troubleshooting)
 
@@ -48,7 +48,7 @@ The APK supports Android 8.0 and later. Keep Android System WebView up to date. 
 | [Timeline.json](https://github.com/Abhijeet11a/traverse-studio/releases/download/v1.7.0/Timeline.json) | Test the importer with fictional visits from 2026. |
 | [SHA256SUMS.txt](https://github.com/Abhijeet11a/traverse-studio/releases/download/v1.7.0/SHA256SUMS.txt) | Check the SHA-256 digest of each download. |
 
-GitHub downloads require access to this private repository. The hosted web app is public.
+The hosted web editor and packaged Android releases are updated separately.
 
 ## Get your Timeline file
 
@@ -188,9 +188,11 @@ Use the preview scrubber to check short visits, title placement and the final sc
 ## Export and share
 
 1. Open **Film** and play the preview. Check that the runtime includes your trip adjustments and outro.
-2. Select **Export film → Export 1080×1920 MP4**. Keep Traverse open while it renders.
+2. Select **Export film → Export MP4**. Select **Keep editing** to work on the itinerary while the current version renders. Reopen the progress button to cancel or retrieve the film. Keep this tab open. Closing or reloading it ends the job.
 3. On the web, choose **Save MP4** or **Share film** where supported. On Android, choose **Save or share**.
 4. Review the finished video for private locations, dates and captions before posting. Choose the destination app and confirm the post there.
+
+The export captures the current settings, stays and music. Later edits apply to your next film. Each tab runs one job at a time. Unsupported browsers may use a slower foreground encoder.
 
 The output is a vertical **9:16 H.264 MP4**. Audio export depends on AAC support. If the share menu is unavailable, save the MP4 and attach it from the destination app.
 
@@ -220,3 +222,15 @@ The output is a vertical **9:16 H.264 MP4**. Audio export depends on AAC support
 Traverse uses [GeoNames](web/public/data/cities-LICENSE.txt) for city lookup, [Natural Earth](web/public/data/map-CREDITS.md) for the map, [geoBoundaries](web/public/data/districts-LICENSE.txt) for district boundaries and [Wikivoyage](web/public/data/landmarks-CREDITS.txt) for attraction records. Geist, Manrope and Newsreader are bundled with their [font licenses](web/public/fonts/).
 
 The travel film workflow was inspired by [Google Timeline Visualizer](https://github.com/mahlernim/google-timeline-visualizer).
+
+
+## Development and verification
+
+Use Node 24 or later and a local Chrome installation. Run `npm ci`, `npm test`, then `npm run build`. The release consistency test expects a clean checkout with only the tracked release directories. Run `npm run dev` for local editing.
+
+- Run `npm run test:browser` for the built editor, audio, video and offline workflow. Run `npm run test:layout` for desktop and mobile checks. The scripts `start-check.mjs`, `import-check.mjs` and `trip-check.mjs` in `scripts/` test additional journeys.
+- Run `node tests/export-worker-browser.mjs` to decode all 150 sample frames and exercise cancellation and software fallback. Run `node scripts/concurrency.mjs` against a local build for two independent browser sessions, capacity, retry, refresh and a simulated pending share.
+- Run `node scripts/benchmark.mjs` for a five-second 30 fps portrait export. For comparison place a prior build under `exports/baseline-dist` and run the same command with `baseline`. Compare on the same device. CPU time covers Chrome processes. Windows memory samples sum working sets of the initially observed Chrome processes and can include shared pages.
+- Run `node scripts/showcase.mjs` to render the silent 21-second demo with Chrome and the bundled FFmpeg. It samples the Three.js scene, actual editor states and a sample MP4 at 24 fps. The 1080p master stays under `exports/`. The optimized 720p MP4 and poster live in `web/public/`. The video is excluded from offline installation and loads when someone chooses **Watch demo**.
+
+Firebase Hosting serves `dist/` on traverse-studio.web.app. No rendering service or location upload is required. The globe uses a pre-rendered texture derived from the same Natural Earth land, lakes and shaded relief as the editor. A still image covers reduced motion, data saving and unavailable WebGL.

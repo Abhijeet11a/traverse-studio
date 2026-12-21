@@ -66,7 +66,9 @@ export function createExportPanel({ player, openDialog, settingsDialog, notify, 
       <p class="error" id="form-error" role="alert"></p>
       <div class="dialog-actions" id="export-actions">${btn('Film settings', 'export-settings')}${btn('Export MP4', 'start-export', true)}</div>`;
     const find = (selector) => panel.querySelector(selector);
-    find('.intro').textContent = scopeLabel(player.plan) + ' · On this device';
+    find('.intro').textContent = [cfg.title, timing.year, scopeLabel(player.plan), 'On this device']
+      .filter(Boolean)
+      .join(' · ');
     show();
     find('#export-settings').onclick = settingsDialog;
     find('#start-export').onclick = async () => {
