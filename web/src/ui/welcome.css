@@ -38,7 +38,7 @@
 }
 .start-options {
   padding-left: clamp(12px, 3vw, 54px);
-  max-width: 540px;
+  max-width: 620px;
 }
 .start-options h1 {
   font: 490 clamp(4rem, 6.65vw, 6.8rem)/0.94 var(--display);
