@@ -43,8 +43,8 @@ export function playMusic(settings, offset, music = activeMusic) {
   context.resume();
   playing = schedule(context, music, settings, offset);
 }
-export async function addSoundtrack(blob, settings, signal) {
-  if (!activeMusic) return blob;
+export async function addSoundtrack(blob, settings, signal, music = activeMusic) {
+  if (!music) return blob;
   const {
     Input,
     BlobSource,
@@ -61,7 +61,7 @@ export async function addSoundtrack(blob, settings, signal) {
     Math.round((settings.duration + settings.outro) * 48000),
     48000,
   );
-  schedule(ctx, activeMusic, settings, 0);
+  schedule(ctx, music, settings, 0);
   const audio = await ctx.startRendering();
   signal?.throwIfAborted();
   const input = new Input({ source: new BlobSource(blob), formats: [MP4] });
