@@ -17,28 +17,34 @@
   font-display: swap;
 }
 :root {
-  --bg: #f7f9f9;
-  --ink: #102b3c;
-  --muted: #526a77;
-  --line: #17395222;
-  --glass: #fbffffd9;
+  --bg: #f7f6f0;
+  --ink: #112d32;
+  --muted: #536966;
+  --line: #183b392b;
+  --glass: #fffef7e6;
   --shine: #fff;
-  --accent: #006d65;
+  --accent: #00685e;
   --blue: #126ab3;
-  --primary: #006961;
+  --primary: #00685e;
   --inverse: white;
   --shell: white;
-  --sink: #e5f1f1;
-  --ambient: #dcecf4;
+  --sink: #e1eeea;
+  --ambient: #d7e8e3;
   --danger: #a43227;
   --green: var(--accent);
+  --copper: #99552c;
+  --playhead: #ffb57d;
+  --quick: 150ms;
+  --panel: 240ms;
+  --ease: cubic-bezier(0.21, 0.72, 0.23, 1);
+  --monitor: radial-gradient(ellipse at 50% 44%, #22494b, #102d33 64%, #0b2229);
   --sm: 8px;
   --md: 16px;
   --lg: 24px;
-  --control: 12px;
-  --curve: 21px;
-  --soft: 0 6px 20px -8px #00274c26;
-  --shadow: 0 12px 40px -10px #071d3852;
+  --control: 10px;
+  --curve: 16px;
+  --soft: 0 2px 4px #102e2a06, 0 10px 30px -12px #102e2a26;
+  --shadow: 0 14px 46px -12px #102e2a47;
   --mono: ui-monospace, Consolas, monospace;
   --display: Newsreader, Georgia, serif;
   --ui: Geist, system-ui, sans-serif;
@@ -50,20 +56,21 @@
   -webkit-text-size-adjust: 100%;
 }
 :root[data-theme='dark'] {
-  --bg: #091627;
-  --ink: #f5f9ff;
-  --muted: #adc2d3;
-  --line: #c0d9ee26;
-  --glass: #12283dd9;
+  --bg: #08191d;
+  --ink: #f1f4ea;
+  --muted: #adc5c1;
+  --line: #c0eee12e;
+  --glass: #122e32eb;
   --shine: #ffffff2e;
-  --accent: #79f3d9;
+  --accent: #70e0c5;
   --blue: #74c6ff;
-  --primary: #79f3d9;
+  --primary: #70e0c5;
   --inverse: #06322e;
-  --shell: #102135;
-  --sink: #193549;
-  --ambient: #0d3344;
+  --shell: #10272c;
+  --sink: #183b3d;
+  --ambient: #10393d;
   --danger: #ffad9d;
+  --copper: #ffb57d;
   --soft: 0 8px 24px -8px #0005;
   --shadow: 0 16px 54px -6px #0009;
 }
@@ -82,7 +89,7 @@ body {
   min-height: 100dvh;
   padding: calc(env(safe-area-inset-top, 0px) + 18px) max(3.5vw, env(safe-area-inset-right))
     calc(14px + env(safe-area-inset-bottom)) max(3.5vw, env(safe-area-inset-left));
-  background: radial-gradient(ellipse at 82% -24%, var(--ambient), transparent 50%), var(--bg);
+  background: var(--bg);
 }
 button,
 input,
@@ -174,7 +181,7 @@ i[data-icon] {
 .map-key {
   width: 44px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--control);
 }
 .skip {
   position: absolute;
@@ -186,7 +193,7 @@ i[data-icon] {
   background: var(--shell);
   padding: 12px;
 }
-.glass,
+.glass:not(.appbar),
 .stats,
 .map-key,
 .zoom-stack,
@@ -200,7 +207,7 @@ dialog,
     var(--soft);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass,
+  .glass:not(.appbar),
   .stats,
   .atlas-controls > .map-key,
   .zoom-stack,
@@ -218,7 +225,7 @@ dialog,
 }
 .button,
 .glass {
-  border-radius: 32px;
+  border-radius: var(--control);
 }
 .button {
   padding: 0 17px;
@@ -226,8 +233,11 @@ dialog,
   box-shadow: inset 0 1px 0 var(--shine);
 }
 .button.primary {
-  background: var(--primary);
+  background:
+    linear-gradient(115deg, transparent 32%, #ffffff23 47%, transparent 62%) 100% 0 / 290% 100%,
+    var(--primary);
   color: var(--inverse);
+  border-color: #001f2314;
   box-shadow:
     inset 0 1px 1px #ffffff4a,
     0 3px 12px #052d441c;
@@ -238,7 +248,9 @@ dialog,
   margin: auto;
 }
 .appbar {
-  padding: 7px 9px 7px 22px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   gap: clamp(18px, 3vw, 48px);
   position: relative;
   z-index: 5;
@@ -262,13 +274,23 @@ nav {
 }
 nav a {
   color: var(--muted);
-  border-radius: 60px;
+  border-radius: var(--control);
   padding-inline: 16px;
   position: relative;
 }
 nav a[aria-current] {
   color: var(--accent);
-  background: var(--sink);
+}
+nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 14px -16px;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+}
+nav a[aria-current]::after {
+  transform: scaleX(1);
 }
 .header-right {
   margin-left: auto;
@@ -282,7 +304,7 @@ nav a[aria-current] {
   top: calc(100% + 12px);
   padding: 8px;
   width: 205px;
-  border-radius: 18px;
+  border-radius: var(--curve);
   right: 0;
   box-shadow: var(--shadow);
 }
@@ -294,7 +316,7 @@ nav a[aria-current] {
 }
 .popup button,
 .popup a {
-  border-radius: 11px;
+  border-radius: var(--control);
   justify-content: start;
   width: 100%;
   padding-inline: 12px;
@@ -325,7 +347,7 @@ footer,
   justify-content: space-between;
 }
 .page-heading {
-  padding: 30px 5px 21px;
+  padding: 29px 1px 19px;
 }
 .heading-copy {
   gap: 18px;
@@ -369,7 +391,7 @@ h2 {
   color: var(--accent);
   padding-inline: 9px;
   flex-shrink: 0;
-  border-radius: 15px;
+  border-radius: var(--control);
 }
 .workbench {
   --stage: clamp(475px, 61vh, 700px);
@@ -423,7 +445,7 @@ h2 {
 }
 .map-key,
 .zoom-stack {
-  border-radius: 30px;
+  border-radius: var(--control);
 }
 .zoom-stack > .map-key {
   background: none;
@@ -445,7 +467,7 @@ h2 {
 .map-legend {
   bottom: 21px;
   right: 18px;
-  border-radius: 10px;
+  border-radius: var(--control);
   padding: 7px 12px;
   font-size: 0.8rem;
   gap: 7px;
@@ -481,7 +503,7 @@ h2 {
   bottom: 19px;
   left: 19px;
   display: flex;
-  border-radius: 18px;
+  border-radius: var(--curve);
   padding: 15px 0;
   pointer-events: none;
 }
@@ -522,7 +544,7 @@ small {
 .edit-monitor,
 #film-dock {
   color: #f6fcff;
-  background: radial-gradient(ellipse at 42% 40%, #255464, #112940 57%, #0a1b2d);
+  background: var(--monitor);
   box-shadow:
     inset 0 1px 1px #ffffff26,
     var(--soft);
@@ -578,6 +600,11 @@ small {
 #poster {
   opacity: 0;
 }
+#poster:focus-visible {
+  opacity: 1;
+  outline-offset: -4px;
+  outline-color: white;
+}
 #poster i {
   background: #061d35aa;
   border-radius: 50%;
@@ -600,19 +627,23 @@ small {
   display: block;
   width: 100%;
   appearance: none;
-  background: linear-gradient(to right, #7df6de var(--played, 0%), #ffffff50 var(--played, 0%))
+  background: linear-gradient(
+      to right,
+      var(--playhead) var(--played, 0%),
+      #ffffff50 var(--played, 0%)
+    )
     no-repeat center/100% 4px;
   margin: 0;
   cursor: pointer;
   height: 36px;
-  accent-color: #7df6de;
+  accent-color: var(--playhead);
 }
 #scrub::-webkit-slider-thumb {
   appearance: none;
   height: 14px;
   width: 14px;
   border-radius: 50%;
-  background: white;
+  background: var(--playhead);
   box-shadow: 0 0 0 4px #ffffff18;
 }
 .timecode {
@@ -629,6 +660,7 @@ small {
 }
 #play,
 #dock-play {
+  border-radius: 50%;
   background: #ecfffb;
   color: #0d3241;
 }
@@ -690,7 +722,7 @@ small {
   gap: 14px;
   text-align: left;
   min-width: 0;
-  border-radius: 12px;
+  border-radius: var(--control);
 }
 #stops-preview button {
   flex: 1;
@@ -797,6 +829,7 @@ body:not([data-view='studio']) .trip-strip,
 #scene-list button.current,
 #stays .current {
   background: var(--sink);
+  box-shadow: inset 3px 0 var(--accent);
 }
 #scene-list time {
   color: var(--muted);
@@ -844,7 +877,7 @@ body:not([data-view='studio']) .trip-strip,
 .pager select {
   background: var(--shell);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--control);
   padding: 0 8px;
   height: 44px;
 }
@@ -875,10 +908,11 @@ dialog {
   box-shadow: var(--shadow);
   background: var(--shell);
   overscroll-behavior: contain;
+  scroll-padding-block: 82px;
 }
 dialog::backdrop {
-  background: #05172780;
-  backdrop-filter: blur(3px);
+  background: #03191baa;
+  backdrop-filter: blur(5px);
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -893,17 +927,17 @@ body:has(dialog[open]) nav {
   position: sticky;
   top: 0;
   z-index: 4;
-  padding: 14px 20px;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--glass);
   backdrop-filter: blur(14px);
 }
 .dialog-bar h2 {
-  font-size: 1.64rem;
+  font-size: 1.85rem;
   overflow-wrap: anywhere;
 }
 #dialog-body {
-  padding: 20px;
+  padding: var(--lg);
   line-height: 1.5;
 }
 .intro,
@@ -920,12 +954,12 @@ body:has(dialog[open]) nav {
   gap: 4px;
   padding: 4px;
   background: var(--sink);
-  border-radius: 15px;
+  border-radius: var(--control);
   margin: 16px 0;
 }
 .tabs button {
   flex: 1;
-  border-radius: 12px;
+  border-radius: 7px;
   font-size: 0.88rem;
 }
 .tabs [aria-selected='true'] {
@@ -950,13 +984,18 @@ body:has(dialog[open]) nav {
 .outing-name {
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--control);
   background: var(--bg);
   padding: 9px 10px;
   width: 100%;
   min-width: 0;
   font-weight: 430;
   min-height: 44px;
+}
+.field :is(input, select, textarea):focus,
+.outing-name:focus {
+  border-color: var(--accent);
+  background-color: var(--shell);
 }
 .field select {
   appearance: none;
@@ -1010,6 +1049,9 @@ body:has(dialog[open]) nav {
   color: var(--accent);
   cursor: pointer;
 }
+.file-drop:hover {
+  background-color: color-mix(in srgb, var(--accent) 14%, var(--shell));
+}
 .file-drop svg {
   width: 25px;
   height: 25px;
@@ -1044,12 +1086,20 @@ body:has(dialog[open]) nav {
   font-size: 0.87rem;
   padding: 6px 3px;
 }
+.danger {
+  padding-inline: 12px;
+  border-radius: var(--control);
+}
 .danger,
 .error {
   color: var(--danger);
 }
 .error {
-  padding: 12px 0;
+  border-inline-start: 3px solid currentColor;
+  margin-top: 12px;
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+  overflow-wrap: anywhere;
+  padding: 10px 13px;
   font-size: 0.92rem;
 }
 .error:empty {
@@ -1063,7 +1113,7 @@ body:has(dialog[open]) nav {
   z-index: 35;
   background: var(--ink);
   color: var(--shell);
-  border-radius: 12px;
+  border-radius: var(--control);
   padding: 12px 17px;
   box-shadow: var(--shadow);
   font-size: 0.9rem;
@@ -1127,7 +1177,7 @@ progress {
 @media (max-width: 1120px) {
   .appbar {
     gap: 12px;
-    padding-left: 16px;
+    padding-left: 0;
   }
   .appbar nav a {
     padding-inline: 11px;
@@ -1191,6 +1241,7 @@ progress {
     margin: 0 -10px;
     padding-inline: 10px;
     scrollbar-width: none;
+    scroll-padding-block: 10px;
   }
   .shell::-webkit-scrollbar {
     display: none;
@@ -1199,7 +1250,7 @@ progress {
     flex: none;
     width: 100%;
     margin: 0;
-    padding: 5px 6px 5px 14px;
+    padding: 0 0 10px;
     gap: 0;
     z-index: 6;
     backdrop-filter: none;
@@ -1223,7 +1274,7 @@ progress {
     left: 50%;
     transform: translateX(-50%);
     background: var(--glass);
-    border-radius: 40px;
+    border-radius: var(--curve);
     width: min(470px, calc(100vw - 32px));
     padding: 6px;
     box-shadow:
@@ -1243,6 +1294,9 @@ progress {
     min-height: 47px;
     padding-inline: 4px;
   }
+  nav a::after {
+    display: none;
+  }
   #workspace-nav a[aria-current] {
     background: var(--primary);
     color: var(--inverse);
@@ -1258,7 +1312,7 @@ progress {
     display: flex;
   }
   .popup {
-    right: -52px;
+    right: -42px;
   }
   .heading-copy {
     display: block;
@@ -1468,7 +1522,7 @@ progress {
     font-size: 1rem;
   }
   dialog[open] {
-    margin: auto 0 0;
+    margin: auto auto 0;
     border-radius: 23px 23px 0 0;
     width: 100%;
     max-width: none;
@@ -1518,7 +1572,7 @@ progress {
     width: 23px;
   }
   .appbar {
-    padding-left: 9px;
+    padding-left: 0;
   }
   .appbar .button {
     font-size: 0.83rem;
@@ -1624,11 +1678,21 @@ progress {
     background-color: var(--sink);
     color: var(--accent);
   }
-  .button.primary:enabled:hover,
+  .danger:enabled:hover {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+  .button.primary:is(:enabled, a):hover {
+    background-position: 0 0;
+    box-shadow:
+      inset 0 1px 1px #ffffff42,
+      0 5px 14px #001d241f;
+  }
+  .button.primary:is(:enabled, a):hover,
   #settings:hover {
-    background: var(--primary);
+    filter: brightness(1.06);
     color: var(--inverse);
-    filter: brightness(1.08);
+    background-color: var(--primary);
   }
   #poster:hover:enabled {
     opacity: 1;
@@ -1644,7 +1708,7 @@ progress {
   #play:hover,
   #dock-play:hover {
     color: #0e2032;
-    background: #79f3d9;
+    background: #70e0c5;
     border-radius: 50%;
   }
 }
@@ -1656,13 +1720,15 @@ progress {
   .stats,
   body,
   .current,
-  .button {
+  .button,
+  nav a::after {
     transition:
-      background-color 0.22s,
+      background-color var(--quick),
       color 0.18s,
-      transform 0.12s,
+      transform var(--quick) cubic-bezier(0.2, 0.85, 0.35, 1.35),
       box-shadow 0.18s,
-      opacity 0.16s;
+      opacity 0.16s,
+      background-position 0.55s var(--ease);
   }
   @keyframes arrive {
     from {
@@ -1674,13 +1740,21 @@ progress {
       transform: none;
     }
   }
+  .toast:not([hidden]) {
+    animation: notify var(--panel) var(--ease);
+  }
+  @keyframes notify {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
   dialog[open],
   .popup:not([hidden]),
-  .itinerary li,
   .release-card,
   #scenes,
   .trip-strip {
-    animation: arrive 0.2s ease-out;
+    animation: arrive var(--panel) var(--ease);
   }
   @supports (transition-behavior: allow-discrete) {
     dialog {

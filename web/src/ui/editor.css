@@ -1,11 +1,11 @@
 dialog.editing {
-  width: min(830px, 96vw);
+  width: min(888px, 96vw);
   max-height: 96dvh;
 }
 #film-editor {
   display: grid;
   grid-template-columns: 0.95fr 1.15fr;
-  gap: 20px;
+  gap: var(--lg);
 }
 .edit-monitor {
   display: flex;
@@ -14,8 +14,8 @@ dialog.editing {
   justify-content: center;
   padding: 15px;
   gap: 13px;
-  border-radius: 9px;
-  background: radial-gradient(ellipse at 45% 35%, #275366, #0c2033);
+  border-radius: var(--control);
+  background: var(--monitor);
   min-width: 0;
 }
 .edit-monitor canvas {
@@ -26,17 +26,21 @@ dialog.editing {
 }
 .edit-monitor input {
   width: 92%;
-  accent-color: var(--green);
+  accent-color: var(--playhead);
+  cursor: pointer;
+  min-height: 32px;
 }
 .edit-controls {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .edit-controls .field {
   margin: 7px 0;
 }
 .edit-controls .field input,
 .edit-controls .field select {
-  height: 36px;
+  height: 44px;
   padding-block: 5px;
 }
 .edit-controls .form-grid {
@@ -53,14 +57,20 @@ dialog.editing {
 .looks {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 7px;
+  margin-block: 8px;
 }
 .looks button {
   padding: 4px 3px 5px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  justify-content: stretch;
+  gap: 0;
+  font-size: 0.8rem;
+  font-weight: 560;
 }
 .looks button[aria-pressed='true'] {
   border-color: var(--accent);
@@ -70,7 +80,7 @@ dialog.editing {
 .swatch {
   display: grid;
   place-items: center;
-  height: 48px;
+  height: 60px;
   border-radius: 5px;
   margin-bottom: 5px;
   font:
@@ -112,12 +122,14 @@ dialog.editing {
 }
 .checks input {
   accent-color: var(--green);
+  width: 17px;
+  height: 17px;
 }
 .result-video {
   display: block;
   max-height: 38dvh;
   width: 100%;
-  background: #15271e;
+  background: var(--monitor);
   border-radius: 7px;
 }
 a.button {
@@ -130,6 +142,25 @@ a.button {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+@media (min-width: 651px) and (max-width: 735px) {
+  .looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .swatch {
+    height: 40px;
+  }
+}
+@media (max-width: 360px), (min-width: 651px) and (max-width: 690px) {
+  .edit-controls .form-grid:has(#camera) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 651px) and (max-width: 839px) {
+  dialog.editing[open] {
+    margin: auto;
+    border-radius: var(--curve);
+  }
+}
 @media (max-width: 650px) {
   #film-editor {
     grid-template-columns: 1fr;
@@ -138,10 +169,10 @@ a.button {
   dialog.editing #dialog-body {
     padding: 12px;
   }
+  dialog.editing {
+    width: 100%;
+  }
   .edit-monitor {
-    position: sticky;
-    top: 65px;
-    z-index: 2;
     display: grid;
     grid-template-columns: 1fr 75px;
     padding: 8px;
@@ -160,14 +191,8 @@ a.button {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 2px;
   }
-  .looks button {
-    font-size: 0.8rem;
-  }
   .swatch {
     height: 32px;
-  }
-  .dialog-actions {
-    flex-wrap: wrap;
   }
 }
 #sound-panel {
@@ -183,18 +208,17 @@ a.button {
 
 .edit-monitor .button {
   color: white;
-  background: #ffffff14;
+  background: #ffffff17;
   border-color: #ffffff29;
 }
 .checks label {
-  min-height: 38px;
+  min-height: 44px;
+  gap: 5px;
+  cursor: pointer;
   display: flex;
   align-items: center;
 }
-.looks button {
-  display: block;
-  font-size: 0.8rem;
-}
+
 .looks button span {
   width: 100%;
 }
@@ -207,26 +231,13 @@ a.button {
 .edit-tabs {
   margin: 0 0 18px;
 }
-.edit-tabs button[aria-pressed='true'] {
-  background: var(--shell);
-  box-shadow: var(--soft);
-  color: var(--accent);
-}
-.edit-controls {
-  display: flex;
-  flex-direction: column;
-}
+
 .edit-controls .dialog-actions {
   margin-top: auto;
   padding-top: 18px;
 }
-.edit-monitor input {
-  accent-color: #79f3d9;
-}
+
 @media (max-width: 650px) {
-  .edit-controls .looks {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .edit-controls .dialog-actions {
     position: sticky;
     bottom: -12px;
@@ -240,8 +251,5 @@ a.button {
   }
   .edit-tabs {
     margin-bottom: 9px;
-  }
-  .edit-monitor {
-    position: static;
   }
 }

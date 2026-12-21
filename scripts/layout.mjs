@@ -147,7 +147,12 @@ try {
         await check(key + ' visits');
         if (width === 390) await snap('visits-' + key);
         await click('#close-dialog');
-        await click('#import');
+        if (width < 840) {
+          assert.equal(await $('#export').isVisible(), true);
+          await click('#more');
+          await click('#menu-import');
+        } else await click('#import');
+        await $('#import-form').waitFor();
         await check(key + ' import');
         await click('#close-dialog');
         await click('#itinerary-nav');

@@ -3,9 +3,10 @@ import { showOutings } from './ui/outings.js';
 import { pruneSelections, localFor } from './core/landmarks.js';
 import visitDemo from '../../examples/visits.json?raw';
 import worldCSV from '../../examples/world.csv?raw';
-import { addSoundtrack, activeMusic, setMusic } from './render/music.js';
+import { setMusic } from './render/music.js';
 import { editFilm } from './ui/editor.js';
-import { canShareFilm, shareFilm, nativeApp } from './ui/share.js';
+import { createExportPanel } from './ui/exportPanel.js';
+import { nativeApp } from './ui/share.js';
 import './ui/studio.css';
 import './ui/welcome.css';
 import { formatField, applyFormat } from './ui/formats.js';
@@ -27,7 +28,6 @@ import { parseTimelineInWorker } from './data/browserImporter.js';
 import { distanceKm, getGazetteer } from './data/gazetteer.js';
 import { tripPanel, scopeLabel } from './ui/trips.js';
 import { savedTrips } from './core/trips.js';
-import { exportTiming } from './render/exportSettings.js';
 import pkg from '../../package.json';
 
 const $ = (id) => document.getElementById(id);
@@ -47,8 +47,7 @@ const day = 86400000,
   pageSize = 8;
 let page = 0,
   toastTimer,
-  busy = false,
-  downloadUrl;
+  busy = false;
 loadIcons();
 const player = createPlayer(project, notify, highlight);
 function notify(message) {
@@ -291,8 +290,8 @@ function refresh() {
       : view() === 'film'
         ? 'Your film'
         : project.settings.title || 'My year in motion';
-  $('import').classList.toggle('primary', sample || !rows.length);
-  $('export').classList.toggle('primary', !sample && !!rows.length);
+  $('import').classList.toggle('primary', !rows.length);
+  $('export').classList.toggle('primary', !!rows.length);
   renderTable();
   player.refresh();
   syncMap();
@@ -633,104 +632,37 @@ function settingsDialog(panel) {
     panel,
   );
 }
-function exportDialog() {
-  const { rows, cfg } = player.plan;
-  const timing = exportTiming(cfg),
-    name = (player.plan.limited ? 'traverse-trip-' : 'traverse-recap-') + timing.year + '.mp4';
-  openDialog(
-    'Export film',
-    '<p class="intro">' +
-      scopeLabel(player.plan) +
-      ' · Render on this device.</p><dl class="summary-list"><div><dt>Format</dt><dd>H.264 MP4</dd></div><div><dt>Portrait resolution</dt><dd>1080 × 1920</dd></div><div><dt>Frame rate</dt><dd>' +
-      timing.fps +
-      ' fps</dd></div><div><dt>Runtime</dt><dd>' +
-      timing.frames / timing.fps +
-      ' s · ' +
-      timing.frames.toLocaleString() +
-      ' frames</dd></div></dl><div id="export-progress" hidden><progress id="progress" max="1" value="0"></progress><p class="hint" id="export-status" role="status">Preparing encoder…</p></div>' +
-      errors +
-      '<div class="dialog-actions" id="export-actions">' +
-      btn('Film settings', 'export-settings') +
-      btn('Export 1080×1920 MP4', 'start-export', true) +
-      '</div>',
-  );
-  $('export-settings').onclick = settingsDialog;
-  $('start-export').onclick = async () => {
-    if (busy) return;
-    setBusy(true);
-    $('export-progress').hidden = false;
-    $('form-error').textContent = '';
-    const controller = new AbortController();
-    $('export-actions').innerHTML = btn('Cancel export', 'cancel-export');
-    $('cancel-export').onclick = () => controller.abort();
-    try {
-      const { exportVideo } = await import('./render/videoExporter.js');
-      const silent = await exportVideo(rows, cfg, {
-        assets: player.assets,
-        signal: controller.signal,
-        onProgress: (f) => {
-          $('progress').value = f;
-          $('export-status').textContent =
-            'Rendering frame ' +
-            Math.round(f * timing.frames).toLocaleString() +
-            ' of ' +
-            timing.frames.toLocaleString();
-        },
-      });
-      if (activeMusic) $('export-status').textContent = 'Mixing soundtrack…';
-      const blob = await addSoundtrack(silent, cfg, controller.signal);
-      controller.signal.throwIfAborted();
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-      downloadUrl = URL.createObjectURL(blob);
-      $('export-status').textContent = 'Film ready · ' + (blob.size / 1048576).toFixed(1) + ' MB';
-      $('export-actions').innerHTML =
-        '<a class="button primary" id="save-film" download="' +
-        name +
-        '" href="' +
-        downloadUrl +
-        '">' +
-        icon('download') +
-        'Save MP4</a>';
-      const file = new File([blob], name, { type: 'video/mp4' });
-      if (nativeApp) $('save-film').remove();
-      if (canShareFilm(file)) {
-        const share = document.createElement('button');
-        share.className = 'button primary';
-        share.textContent = nativeApp ? 'Save or share' : 'Share film';
-        share.onclick = async () => {
-          share.disabled = true;
-          try {
-            await shareFilm(file);
-          } catch (error) {
-            if (error.name !== 'AbortError') showError(error);
-          } finally {
-            share.disabled = false;
-          }
-        };
-        $('export-actions').append(share);
-      } else {
-        $('export-status').textContent += ' · Save the MP4 to post it from your device.';
-      }
-      const video = document.createElement('video');
-      video.src = downloadUrl;
-      video.controls = true;
-      video.playsInline = true;
-      video.className = 'result-video';
-      $('export-progress').prepend(video);
-    } catch (error) {
-      if (controller.signal.aborted) {
-        dialog.close();
-        notify('Export canceled.');
-      } else {
-        showError(error);
-        $('export-actions').innerHTML = btn('Try again', 'retry');
-        $('retry').onclick = exportDialog;
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
+const exportDialog = createExportPanel({ player, openDialog, settingsDialog, notify, btn });
+let disposeGlobe, routeAnimation;
+function enterView(home) {
+  disposeGlobe?.();
+  disposeGlobe = undefined;
+  routeAnimation?.cancel();
+  if (home && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+    import('./globe.js').then(({mountGlobe}) => {
+      if (view() === 'home' && !disposeGlobe)
+        disposeGlobe = mountGlobe(document.querySelector('.travel-print'));
+    }).catch(() => { /* The poster remains visible without WebGL. */ });
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    routeAnimation = $('main').animate(
+      [{ opacity: 0.65, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 300, easing: 'cubic-bezier(.2,.75,.25,1)' },
+    );
+  }
 }
+$('watch-demo')?.addEventListener('click', () => {
+  openDialog('A year in motion', '<video id="showcase" aria-label="Traverse sample journey" controls playsinline poster="/showcase.webp" src="/showcase.mp4"></video><details class="hint"><summary>Video description</summary><p>A silent tour of Traverse. Follow New York, Paris and Tokyo on the map, edit the film and save a portrait MP4.</p></details>');
+  const video = $('showcase');
+  video.play().catch(() => {
+    if (video.error) notify('The showcase is unavailable. Try the sample trip instead.');
+  });
+  dialog.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }, { once: true });
+});
 function route() {
   const current = view();
   const home = current === 'home';
@@ -761,6 +693,7 @@ function route() {
   syncMap();
   window.scrollTo(0, 0);
   $('main').scrollTop = 0;
+  enterView(home);
 }
 function selectStay(index, focus = true) {
   if (!project.stays[index]) return;

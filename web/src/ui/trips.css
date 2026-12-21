@@ -7,7 +7,7 @@
 .itinerary-switch button,
 .edit-tabs button {
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
 }
 #itinerary-list .itinerary-switch button[aria-pressed='true'],
 #film-editor .edit-tabs button[aria-pressed='true'] {
@@ -20,10 +20,10 @@
   padding: 0 3px 8px;
 }
 #stays li {
-  border-radius: 14px;
+  border-radius: var(--control);
 }
 #stays li .number {
-  font: 500 16px var(--display);
+  font: 520 0.86rem var(--mono);
   color: var(--muted);
 }
 #stays li.current .number {
@@ -43,13 +43,13 @@
   z-index: 1;
   background: var(--shell);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--control);
   padding: 3px;
 }
 .scope-tabs button {
   flex: 1;
-  border-radius: 11px;
-  min-height: 42px;
+  border-radius: 7px;
+  min-height: 44px;
   font-size: 0.86rem;
 }
 .trip-panel .scope-tabs [aria-pressed='true'] {
@@ -110,7 +110,7 @@
 .trip-status button,
 .trip-row button {
   font-size: 0.82rem;
-  min-height: 40px;
+  min-height: 44px;
 }
 .trip-copy,
 .trip-origin,
@@ -136,10 +136,17 @@
 .trip-row {
   border-bottom: 1px solid var(--line);
   padding: 14px 10px 10px;
-  transition: background 0.18s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-row {
+    transition:
+      background-color var(--quick),
+      box-shadow var(--quick);
+  }
 }
 .trip-row[data-chosen='true'] {
-  border-radius: 15px;
+  border-radius: var(--control);
+  box-shadow: inset 3px 0 var(--accent);
   background: var(--sink);
   border-color: transparent;
   margin-block: 6px;
@@ -202,7 +209,7 @@
   flex-wrap: wrap;
 }
 .trip-tools select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 4px 8px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -238,6 +245,8 @@
   font-weight: 550;
   color: var(--accent);
   font-size: 0.88rem;
+  border-radius: var(--control);
+  margin-block: 8px;
   padding: 8px 12px;
   text-align: left;
   min-height: 44px;

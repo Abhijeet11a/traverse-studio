@@ -33,7 +33,7 @@
 #poi-enable {
   appearance: none;
   flex: none;
-  background: #9aa99d;
+  background: var(--muted);
   border-radius: 20px;
   padding: 3px;
   width: 42px;
@@ -54,6 +54,12 @@
 }
 #poi-enable:checked:before {
   transform: translateX(18px);
+  background: var(--inverse);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #poi-enable:before {
+    transition: transform var(--quick) var(--ease);
+  }
 }
 .nearby-controls {
   display: grid;
@@ -66,7 +72,7 @@
 }
 .nearby-controls .field input,
 .nearby-controls .field select {
-  height: 37px;
+  height: 44px;
   padding-block: 6px;
 }
 .poi-summary {
@@ -89,8 +95,8 @@
 }
 .poi-row input {
   accent-color: var(--green);
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   flex: none;
 }
@@ -114,7 +120,7 @@
   width: 30px;
   height: 30px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 8px;
   background: #fae8f1;
   color: #ac446e;
 }

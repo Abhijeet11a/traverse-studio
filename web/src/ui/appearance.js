@@ -46,7 +46,7 @@ export function bindMenus(redraw) {
     root.dataset.theme = dark ? 'dark' : 'light';
     root.style.colorScheme = root.dataset.theme;
     root.style.backgroundColor = '';
-    document.querySelector('meta[name=theme-color]').content = dark ? '#091627' : '#f7f9f9';
+    document.querySelector('meta[name=theme-color]').content = dark ? '#08191d' : '#f7f6f0';
     for (const choice of choices)
       choice.setAttribute('aria-pressed', String(setting === choice.dataset.scheme));
     $('theme').innerHTML = icon(setting);

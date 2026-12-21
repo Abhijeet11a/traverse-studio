@@ -1,0 +1,41 @@
+#film-job {
+  position: fixed;
+  z-index: 18;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: 4vw;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+#cancel-export {
+  color: var(--danger);
+}
+#export-progress progress {
+  height: 10px;
+}
+#export-status {
+  font-size: 1rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+#export-actions {
+  flex-wrap: wrap;
+}
+#dialog:has(#showcase) {
+  width: min(1000px, 96vw);
+}
+#showcase {
+  width: 100%;
+  max-height: 66dvh;
+  display: block;
+  background: #08191d;
+  border-radius: var(--control);
+}
+@media (max-width: 839px) {
+  #film-job {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+#dialog:has(#export-actions) .intro {
+  overflow-wrap: anywhere;
+}
