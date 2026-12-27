@@ -91,3 +91,41 @@ html:not([data-welcome]) .footer-links {
     justify-content: center;
   }
 }
+.city-choices {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 4px;
+}
+.city-choices:empty { display: none; }
+.city-choices p {
+  margin: 0;
+  color: var(--ink);
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.destination .city-choices button {
+  font-size: .85rem;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.destination input[aria-invalid] {
+  outline: 2px solid #d47b36;
+  outline-offset: 2px;
+}
+.lookup-note {
+  font-size: .82rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.lookup-note a { color: var(--accent); text-decoration: underline; }
+.destination .city-search {
+  grid-column: 1/-1;
+  justify-self: start;
+  font-size: .82rem;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+}

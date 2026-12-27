@@ -72,7 +72,7 @@ function candidatesInYear(rows, lower, upper) {
   return candidates;
 }
 
-function groupStays(candidates, lower, upper, radiusKm, index) {
+function groupStays(candidates, lower, upper, radiusKm, index, keepRepeats = false) {
   if (!Number.isFinite(radiusKm) || radiusKm < 0)
     throw new Error('The merge radius must be zero or greater.');
   const stays = [];
@@ -94,7 +94,7 @@ function groupStays(candidates, lower, upper, radiusKm, index) {
     const previous = stays.at(-1);
     const distance = previous ? distanceKm(previous, point) : Infinity;
     // Group nearby raw GPS samples before spending time on reverse geocoding.
-    if (distance <= radiusKm) continue;
+    if (!keepRepeats && distance <= radiusKm) continue;
     placeName ||= index?.nearest(point)?.placeName ?? coordinateLabel(point);
     // Distant settlements can share a name. Keep them separate.
     if (radiusKm > 0 && distance <= 100 && previous?.placeName === placeName) continue;
@@ -116,9 +116,9 @@ function groupStays(candidates, lower, upper, radiusKm, index) {
 }
 
 /** Fill unobserved time with the last known city, including the end of the year. */
-export function normalizeStays(rows, { year = 2026, radiusKm = 25 } = {}) {
+export function normalizeStays(rows, { year = 2026, radiusKm = 25, keepRepeats = false } = {}) {
   const [lower, upper] = yearBounds(year);
-  const stays = groupStays(candidatesInYear(rows, lower, upper), lower, upper, radiusKm);
+  const stays = groupStays(candidatesInYear(rows, lower, upper), lower, upper, radiusKm, undefined, keepRepeats);
   const originals = new Map(rows.map((s) => [s.start, s]));
   for (const stay of stays) {
     const row = originals.get(stay.start);

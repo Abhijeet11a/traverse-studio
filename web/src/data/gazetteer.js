@@ -10,12 +10,13 @@ export function distanceKm(a, b) {
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
-const fold = (name) => name.normalize('NFKD').replace(/\p{M}/gu, '').trim().toLowerCase();
+export const fold = (name) => name.normalize('NFKD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLowerCase();
 const cellKey = (y, x) => (y + 90) * 360 + ((((x + 180) % 360) + 360) % 360);
 
 function buildIndex(text) {
   const grid = new Map();
   const names = new Map();
+  const alternatives = new Map();
   const countries = new Map();
   function addToGrid(city) {
     const cell = cellKey(Math.floor(city.lat), Math.floor(city.lng));
@@ -35,6 +36,10 @@ function buildIndex(text) {
     for (const spelling of new Set([placeName, alias].filter(Boolean).map(fold))) {
       // The source is ordered by population, for predictable name disambiguation.
       if (!names.has(spelling)) names.set(spelling, city);
+      else {
+        if (!alternatives.has(spelling)) alternatives.set(spelling, [names.get(spelling)]);
+        alternatives.get(spelling).push(city);
+      }
       const qualified = spelling + ', ' + country.toLowerCase();
       if (!countries.has(qualified)) countries.set(qualified, city);
     }
@@ -42,6 +47,11 @@ function buildIndex(text) {
   countries.set('new town, in', { placeName: 'New Town', lat: 22.5894, lng: 88.4748 });
   const cache = new Map();
   return {
+    // Manual entry needs every homonym. Imports retain their population-first lookup.
+    spellings: () => names.keys(),
+    matches(key) {
+      return alternatives.get(key) ?? (names.has(key) ? [names.get(key)] : []);
+    },
     find(name) {
       const key = fold(name).replace(/\s*,\s*/g, ', ');
       return (

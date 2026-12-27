@@ -199,6 +199,8 @@ The output is a vertical **9:16 H.264 MP4**. Audio export depends on AAC support
 
 ## Privacy and offline use
 
+- **Search online** sends the city name to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only when requested. Choose a result to save it. GeoNames data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The free endpoint is for [non-commercial use](https://open-meteo.com/en/terms) below 600 requests per minute, 5,000 per hour and 10,000 per day. For an unlisted place, enter **City @ latitude, longitude** locally.
+
 - **Location history** is processed on your device. The hosted editor does not need your Google sign-in. Keep the original export private.
 - **Saved work** includes the itinerary, location labels, trip choices and film settings. The website and Android app maintain separate local projects. Clearing browser or app storage removes the saved project.
 - **Music** is available for the current session. Reattach the original track after a reload.

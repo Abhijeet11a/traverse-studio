@@ -1,5 +1,7 @@
+import { searchOnline } from '../data/onlineCities.js';
 import { legs } from '../core/legs.js';
 import { getGazetteer } from '../data/gazetteer.js';
+import { describeCity, resolvePlace, suggestPlaces } from '../data/placeSearch.js';
 import './planner.css';
 
 async function thumbnail(file) {
@@ -19,7 +21,14 @@ async function thumbnail(file) {
 }
 
 export function planner(host, rows, focus = 0) {
-  const draft = rows.map(({ placeName, leg, photo, start }) => ({ placeName, leg, photo, start }));
+  const draft = rows.map(({ placeName, leg, photo, start, lat, lng, country }) => ({
+    placeName,
+    leg,
+    photo,
+    start,
+    point:
+      Number.isFinite(lat) && Number.isFinite(lng) ? { placeName, lat, lng, country } : undefined,
+  }));
   const form = host.closest('form');
   const error = form.querySelector('#form-error');
   let pending = 0;
@@ -27,8 +36,22 @@ export function planner(host, rows, focus = 0) {
     draft.push({ placeName: '', leg: 'Flight' });
     draw(draft.length - 1);
   }
+  let timer, request;
+  function cancelSearch() {
+    clearTimeout(timer);
+    const old = request;
+    request = undefined;
+    old?.abort();
+  }
+  host.closest('dialog')?.addEventListener('close', cancelSearch, { once: true });
   function draw(selected) {
+    cancelSearch();
     host.replaceChildren();
+    const notice = document.createElement('p');
+    notice.className = 'lookup-note';
+    notice.innerHTML =
+      'Search online sends only the city name to <a target="_blank" rel="noreferrer" href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>. Choose a result to use it. Data from <a target="_blank" rel="noreferrer" href="https://www.geonames.org/">GeoNames</a> · <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.';
+    host.append(notice);
     draft.forEach((item, i) => {
       const card = document.createElement('div');
       card.className = 'destination';
@@ -40,7 +63,110 @@ export function planner(host, rows, focus = 0) {
         '"></div><div class="picture"></div>';
       const input = card.querySelector('input');
       input.value = item.placeName;
-      input.oninput = () => (item.placeName = input.value);
+      const choices = document.createElement('div');
+      choices.className = 'city-choices';
+      choices.id = 'city-choices-' + i;
+      input.setAttribute('aria-describedby', choices.id);
+      input.spellcheck = false;
+      card.querySelector('.order').after(choices);
+      const online = button(
+        card,
+        'Search online with Open-Meteo',
+        'Search online · Open-Meteo',
+        async () => {
+          cancelSearch();
+          const controller = new AbortController();
+          request = controller;
+          online.disabled = true;
+          show(null, 'Searching…');
+          try {
+            const results = await searchOnline(input.value, controller);
+            if (request === controller)
+              show(
+                null,
+                results.length
+                  ? 'Choose a result from Open-Meteo'
+                  : 'No city found. Check the spelling or try a nearby town.',
+                results,
+              );
+          } catch (e) {
+            const local = await getGazetteer().catch(() => null);
+            if (request === controller) show(local, e.message);
+          } finally {
+            if (request === controller) request = undefined;
+            online.disabled = false;
+          }
+        },
+      );
+      online.className = 'city-search';
+      choices.before(online);
+      choices.setAttribute('aria-live', 'polite');
+      function show(cities, message, results) {
+        choices.replaceChildren();
+        if (message) {
+          const note = document.createElement('p');
+          note.textContent = message;
+          choices.append(note);
+        }
+        for (const city of results ?? suggestPlaces(cities, input.value)) {
+          const label = describeCity(city);
+          button(choices, label, label, () => {
+            item.point = city;
+            item.placeName = input.value = city.placeName;
+            clear();
+            input.focus();
+          });
+        }
+      }
+      function clear() {
+        choices.replaceChildren();
+        if (input.hasAttribute('aria-invalid')) error.textContent = '';
+        input.removeAttribute('aria-invalid');
+      }
+      input.oninput = () => {
+        cancelSearch();
+        item.point = undefined;
+        item.placeName = input.value;
+        clear();
+        const value = input.value;
+        if (value.trim().length < 2) return;
+        timer = setTimeout(async () => {
+          try {
+            const cities = await getGazetteer();
+            if (
+              input.isConnected &&
+              input === document.activeElement &&
+              input.value === value &&
+              !request &&
+              !input.hasAttribute('aria-invalid')
+            )
+              show(cities);
+          } catch (e) {
+            if (input.isConnected && input === document.activeElement)
+              show(null, 'Search online or enter City @ latitude, longitude.');
+          }
+        }, 160);
+      };
+      card.addEventListener('focusout', (e) => {
+        if (!card.contains(e.relatedTarget) && !input.hasAttribute('aria-invalid'))
+          choices.replaceChildren();
+      });
+      input.onkeydown = (e) => {
+        if (e.key === 'ArrowDown' && choices.querySelector('button')) {
+          e.preventDefault();
+          choices.querySelector('button').focus();
+        }
+        if (e.key === 'Escape' && choices.childElementCount) {
+          e.preventDefault();
+          choices.replaceChildren();
+        }
+      };
+      input.reportPlace = (cities, message) => {
+        input.setAttribute('aria-invalid', 'true');
+        show(cities, message);
+        input.focus({ preventScroll: true });
+        input.scrollIntoView({ block: 'center' });
+      };
       function button(group, label, text, action, disabled = false) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -137,21 +263,25 @@ export function planner(host, rows, focus = 0) {
   return async (year) => {
     if (pending) throw Error('Wait for the photo to finish.');
     if (JSON.stringify(draft).length > 1800000) throw Error('Remove a photo to fit local storage.');
-    const cities = await getGazetteer();
-    let prior;
+    cancelSearch();
+    const cities = draft.every((d) => d.point) ? null : await getGazetteer().catch(() => null);
     const from = Date.UTC(year, 0, 1),
       span = Date.UTC(year + 1, 0, 1) - from;
     const boundary = (i) => new Date(from + Math.round((i * span) / draft.length)).toISOString();
     return draft.map((d, i) => {
-      const placeName = d.placeName.trim();
-      const point = placeName && cities.find(placeName);
-      if (!point) throw Error('Check city ' + (i + 1) + ' in the offline city list.');
-      if (prior?.lat === point.lat && prior.lng === point.lng)
-        throw Error('Combine consecutive stays in the same city.');
-      prior = point;
+      const point = d.point || resolvePlace(cities, d.placeName);
+      if (!point) {
+        const row = i ? 'Destination ' + (i + 1) : 'Starting city (1)';
+        const message =
+          row +
+          (d.placeName.trim() ? ' “' + d.placeName.trim() + '”' : '') +
+          ' — search online, choose a match or enter City @ latitude, longitude.';
+        host.querySelectorAll('.destination .field input')[i].reportPlace(cities, message);
+        throw Error(message);
+      }
       return {
         priorStart: d.start,
-        placeName,
+        placeName: point.placeName,
         country: point.country,
         lat: point.lat,
         lng: point.lng,

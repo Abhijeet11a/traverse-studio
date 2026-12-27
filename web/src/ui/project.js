@@ -38,6 +38,7 @@ export function readProject() {
       exportTiming(stored.settings);
       const stays = normalizeStays(stored.stays, {
         year: stored.settings.year,
+        keepRepeats: stored.source === 'Manual itinerary',
         radiusKm: 0,
       });
       if (stored.source === 'Manual itinerary') {

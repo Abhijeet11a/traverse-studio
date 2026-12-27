@@ -18,7 +18,7 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   await p.click('[data-start=manual]');
   assert.equal(await p.locator('#import-year').isVisible(), false);
-  for (const [i, city] of ['Mumbai', 'Varanasi', 'Jaipur', 'Delhi', 'Agra', 'Paris'].entries()) {
+  for (const [i, city] of ['Mumbai', 'Varanasi', 'Jaipur', 'Delhi, IN', 'Agra, IN', 'Paris, FR'].entries()) {
     if (i) await p.getByText('+ Add stay', { exact: true }).click();
     const card = p.locator('.destination').nth(i);
     await card.locator('input:not([type=file])').fill(city);
