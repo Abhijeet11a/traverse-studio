@@ -574,7 +574,7 @@ export function renderFrame(canvas, stays, settings, frameIndex, assets) {
   const fps = settings.fps || 60;
   const timeline = videoTimeline(stays, settings);
   const state = getCameraAndAvatarState(frameIndex / fps, timeline);
-  if(settings.style==='earth' && assets.earth && state.index>=0)return earthFrame(ctx,assets.earth,timeline,state,frameIndex/fps,settings);
+  if(settings.style==='earth' && assets.earth && state.index>=0)return earthFrame(ctx,assets.earth,timeline,state,frameIndex/fps,settings,assets.world);
   if (settings.camera === 'fixed') state.camera = timeline.overview;
   const voyage = settings.style === 'voyage';
   if (voyage && settings.camera !== 'fixed' && state.index === 0 && state.phase === 'ZOOM_IN') {

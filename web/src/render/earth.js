@@ -1,6 +1,7 @@
 import { drawLandmarks } from './landmarks.js';
 import { arcPoint, wrapLongitude, interpolateCamera } from '../core/cameraChoreographer.js';
-import { distanceKm } from '../data/gazetteer.js';
+import { journey } from '../core/journey.js';
+import { boundaries, contextCities } from './detail.js';
 import { legs } from '../core/legs.js';
 
 const palette = ['#ffad39', '#b28aff', '#51ddff', '#f977bc', '#66f1ba'];
@@ -12,19 +13,17 @@ const smooth = (n) => {
 const plans = new WeakMap();
 function planFor(timeline) {
   if (plans.has(timeline)) return plans.get(timeline);
-  let total = 0;
+  const summary = journey(timeline.segments.map((s) => s.stay));
   const plan = timeline.segments.map(({ stay, start, end }, i, all) => {
     const next = all[i + 1]?.stay;
-    const distance = i && !stay.cutBefore ? distanceKm(all[i - 1].stay, stay) : 0;
-    total += distance;
     return {
       stay,
       start,
       end,
-      distance,
-      total,
+      ...summary.legs[i],
+      summary,
       points:
-        !next || next.cutBefore
+        !next || !summary.legs[i + 1].distance
           ? []
           : Array.from({ length: 65 }, (_, k) => arcPoint(stay, next, k / 64)),
     };
@@ -34,13 +33,13 @@ function planFor(timeline) {
 }
 
 // Perspective strips and anchors use reciprocal transformations of the same plane.
-export function earthFrame(ctx, texture, timeline, state, t, settings) {
+export function earthFrame(ctx, texture, timeline, state, t, settings, world) {
   const plan = planFor(timeline);
   const { index } = state;
   const current = plan[index],
     next = plan[index + 1];
   const f = clamp((t - current.start) / (current.end - current.start), 0, 1);
-  const progress = next && !next.stay.cutBefore ? smooth((f - 0.32) / 0.68) : 0;
+  const progress = next?.distance ? smooth((f - 0.32) / 0.68) : 0;
   const finish = !next
     ? smooth(
         (t - current.start - (current.end - current.start) * 0.36) /
@@ -59,7 +58,7 @@ export function earthFrame(ctx, texture, timeline, state, t, settings) {
   } else if (!next)
     camera = interpolateCamera(
       camera,
-      { ...timeline.overview, span: Math.max(22, timeline.overview.span) },
+      { ...timeline.overview, span: Math.max(30, timeline.overview.span * 1.18) },
       finish,
     );
   if (settings.camera === 'fixed') camera = timeline.overview;
@@ -113,6 +112,7 @@ export function earthFrame(ctx, texture, timeline, state, t, settings) {
     for (; left < 360; left += width)
       ctx.drawImage(texture, 0, top, texture.width, bottom - top, left, y, width, step + 0.48);
   }
+  if (world) boundaries(ctx, world, project, span, camera, latAt);
   const haze = ctx.createLinearGradient(0, 96, 0, 640);
   haze.addColorStop(0, '#adeaff');
   haze.addColorStop(0.09, '#24496d77');
@@ -162,13 +162,14 @@ export function earthFrame(ctx, texture, timeline, state, t, settings) {
       1 - smooth((f - 0.24) / 0.19),
       { film: true, stay: current.stay, dark: true },
     );
-  const used = [];
+  const used = finish ? [{ x: 180, y: 563, width: 340, height: 100 }] : [];
   for (let i = index; i >= 0; i--) {
     const { stay, distance } = plan[i];
     const [x, y] = project(stay);
     if (settings.labels === false) break;
     if (x < 0 || x > 360 || y < 128 || y > 621) continue;
-    pill(x, y, 7, 7, '#ffffff');
+    if (!used.some((a) => Math.abs(a.x - x) < a.width / 2 + 5 && Math.abs(a.y - y) < 18))
+      pill(x, y, 7, 7, '#ffffff');
     ctx.font = '600 12px Arial';
     const code = /^[A-Z]{2}$/.test(stay.country) ? stay.country : '';
     const flag = code
@@ -178,19 +179,32 @@ export function earthFrame(ctx, texture, timeline, state, t, settings) {
     const width = Math.min(176, ctx.measureText(label).width + 22);
     const cx = clamp(x, width / 2 + 5, 355 - width / 2);
     const cy = y - 21;
-    if (used.some((a) => Math.abs(a.x - cx) < (width + a.width) / 2 + 4 && Math.abs(a.y - cy) < 32))
+    if (
+      used.some(
+        (a) =>
+          Math.abs(a.x - cx) < (width + a.width) / 2 + 4 &&
+          Math.abs(a.y - cy) < (a.height || 16) + 16,
+      )
+    )
       continue;
     used.push({ x: cx, y: cy, width });
     pill(cx, cy, width, 23, '#071426ed');
     ctx.fillStyle = 'white';
     ctx.fillText(label, cx, cy, width - 14);
     if (i === index && distance && f < 0.48) {
-      pill(cx, y + 18, 85, 20, '#fffffff2');
+      used.push({ x: cx, y: y + 18, width: 100 });
+      pill(cx, y + 18, 100, 20, '#fffffff2');
       ctx.fillStyle = '#10263e';
       ctx.font = 'bold 11px Arial';
-      ctx.fillText('+' + Math.round(distance).toLocaleString() + ' km', cx, y + 18);
+      ctx.fillText(
+        (plan[i].approximate ? '≈ ' : '+') + Math.round(distance).toLocaleString('en-US') + ' km',
+        cx,
+        y + 18,
+        92,
+      );
     }
   }
+  if (world && settings.labels !== false) contextCities(ctx, world, project, span, used, plan);
   if (progress > 0 && progress < 1) {
     const [x, y] = project(arcPoint(current.stay, next.stay, progress));
     pill(x, y, 29, 29, 'white');
@@ -227,23 +241,17 @@ export function earthFrame(ctx, texture, timeline, state, t, settings) {
   }
   if (finish > 0) {
     ctx.globalAlpha = finish;
-    const countries = new Set(plan.map((p) => p.stay.country).filter(Boolean));
-    const places = new Set(plan.map((p) => p.stay.placeName));
-    pill(180, 563, 310, 54, '#071426dd');
-    ctx.fillStyle = 'white';
-    ctx.font = '600 14px Arial';
-    ctx.fillText(
-      Math.round(current.total).toLocaleString() +
-        ' km    ·    ' +
-        places.size +
-        (places.size === 1 ? ' place' : ' places') +
-        (countries.size && plan.every((p) => p.stay.country)
-          ? '    ·    ' + countries.size + (countries.size === 1 ? ' country' : ' countries')
-          : ''),
-      180,
-      563,
-      282,
-    );
+    const { total, count, estimated } = current.summary;
+    pill(180, 563, 306, 74, '#061929ed');
+    ctx.fillStyle = '#78e5d3';
+    ctx.fillRect(209, 544, 1, 38);
+    ctx.font = 'bold 21px Arial';
+    ctx.fillText(Math.round(total).toLocaleString('en-US') + ' km', 121, 555, 148);
+    ctx.fillText(String(count), 263, 555, 72);
+    ctx.font = 'bold 10px Arial';
+    ctx.fillStyle = '#e4f4fa';
+    ctx.fillText(estimated ? 'ESTIMATED DISTANCE' : 'TOTAL DISTANCE', 121, 578);
+    ctx.fillText(count === 1 ? 'CITY' : 'CITIES', 263, 578);
   }
   ctx.restore();
   return state;

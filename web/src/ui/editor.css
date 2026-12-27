@@ -254,3 +254,34 @@ a.button {
     margin-bottom: 9px;
   }
 }
+
+/* Boarding pass edge and a moving highlight on action surfaces. */
+:is(.button, .entry-list button, .destination .legs button, #start-export, #save-film) {
+  min-height: 44px;
+  background-image: linear-gradient(112deg, transparent 36%, #ffffff25 49%, transparent 62%);
+  background-size: 320% 100%;
+  background-position: 100% 0;
+  box-shadow: inset 0 1px #ffffff38, 0 2px 4px #142c3814;
+  transition: background-position .55s ease, box-shadow .2s, translate .2s;
+}
+.button.primary, #export, #start-export {
+  outline: 1px dashed #ffffff65;
+  outline-offset: -5px;
+  padding-inline: 20px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.button, .entry-list button, .destination .legs button, #start-export, #save-film):enabled:hover {
+    background-position: 0 0;
+    translate: 0 -2px;
+    box-shadow: inset 0 1px #ffffff40, 0 5px 12px #14364b26;
+  }
+}
+button:enabled:active { filter: brightness(.92); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:focus-visible, .button.primary:focus-visible, #export:focus-visible, #start-export:focus-visible {
+  outline: 3px solid #128877;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  button, .button { transition:none !important; }
+}

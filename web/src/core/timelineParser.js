@@ -1,3 +1,4 @@
+import { attachRoutes } from './journey.js';
 import { distanceKm, getGazetteer } from '../data/gazetteer.js';
 import { attachVisits, visitEvidence } from './visits.js';
 import { stopRows, summarizeStops } from './stops.js';
@@ -215,7 +216,7 @@ function* getPoints(document) {
     if (activity) {
       const start = segmentStart(item) ?? segmentStart(activity);
       const end = segmentEnd(item) ?? segmentEnd(activity);
-      yield { start, end, movement: activity.topCandidate?.type || activity.activityType || 'MOVING' };
+      yield { start, end, meters: Number(activity.distanceMeters ?? activity.distance), movement: activity.topCandidate?.type || activity.activityType || 'MOVING' };
     }
     if (Array.isArray(item.timelinePath)) {
       const first = timestamp(segmentStart(item));
@@ -362,6 +363,7 @@ export async function parseTimeline(
   const stays = manual
     ? groupStays(stops, lower, upper, radiusKm, index)
     : groupStays(await summarizeStops(stops, index, radiusKm, coordinateLabel), lower, upper, 0, index);
+  attachRoutes(stays, rows);
   await attachVisits(stays, recorded, catalogUrl);
   return stays;
 }

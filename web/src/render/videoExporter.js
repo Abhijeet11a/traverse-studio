@@ -76,7 +76,7 @@ async function runWorker(stays, timing, map, { signal, onProgress, onStage }) {
         else onProgress(data.progress);
       };
       worker.postMessage(
-        { stays, timing, map: earthMode ? { earth: relief } : { world: map.world, relief } },
+        { stays, timing, map: earthMode ? { earth: relief, world: map.world } : { world: map.world, relief } },
         [relief],
       );
     });
