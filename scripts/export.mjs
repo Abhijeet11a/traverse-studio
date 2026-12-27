@@ -24,7 +24,7 @@ Options:
   --duration SEC     Main calendar duration (default 24)
   --outro SEC        Additional finale duration (default 0)
   --fps RATE         30 or 60 (default 60)
-  --style NAME       voyage, atlas, pulse, print or electric
+  --style NAME       earth, voyage, atlas, pulse, print or electric
   --title TEXT       Animated opening title
   --radius-km KM     City clustering radius (default 25)
   --output FILE      Destination (default traverse-recap-YEAR.mp4)
@@ -43,7 +43,7 @@ async function loadAssets() {
     return { world, relief };
   }
   relief = await loadImage(reliefPath);
-  return { world, relief };
+  return { world, relief, earth: await loadImage(fileURLToPath(new URL('earth.jpg', directory))) };
 }
 
 async function encode(stays, timing, output, assets) {

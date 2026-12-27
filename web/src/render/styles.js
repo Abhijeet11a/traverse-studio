@@ -1,4 +1,5 @@
 export const styles = {
+  earth: {name:'Earth',accent:'#ffad39',ink:'white',paper:'#123a46',font:'Arial, sans-serif'},
   voyage: {
     name: 'Voyage',
     accent: '#006eae',

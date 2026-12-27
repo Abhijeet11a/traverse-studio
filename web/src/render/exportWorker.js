@@ -25,6 +25,6 @@ self.onmessage = async ({ data: { stays, timing, map } }) => {
   } catch {
     self.postMessage({ failed: true, started });
   } finally {
-    map.relief.close();
+    (map.earth??map.relief).close();
   }
 };

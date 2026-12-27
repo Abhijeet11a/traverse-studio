@@ -13,6 +13,7 @@ export function demoJourney(year = 2026) {
     new Date(i === 4 ? Date.UTC(year + 1, 0, 1) : year + '-' + dates[i] + 'T00:00:00Z').toISOString();
   const stays = cities.map(([placeName, lat, lng], i) => ({
     placeName,
+    country: ['US','FR','JP','US'][i],
     lat,
     lng,
     start: start(i),

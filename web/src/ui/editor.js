@@ -25,11 +25,11 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
           '<option value="' +
           i +
           '">' +
-          new Date(s.start).toLocaleDateString(undefined, {
+          (s.leg || new Date(s.start).toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',
             timeZone: 'UTC',
-          }) +
+          })) +
           ' · ' +
           escape(s.placeName) +
           '</option>',
@@ -105,6 +105,7 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
     button.textContent = label;
     button.dataset.panel = label.toLowerCase();
     button.onclick = () => section(i);
+    if(project.source==='Manual itinerary' && label==='Trips')button.hidden=true;
     tabs.append(button);
     for (const node of nodes) node.addEventListener('invalid', () => section(i), true);
   });
@@ -300,6 +301,7 @@ export function editFilm(project, player, openDialog, onSave, escape, panel) {
     onSave();
     player.seek(frame);
   };
+  if(project.source==='Manual itinerary')$('hud').closest('label').hidden=true;
   section(panel === 'trips' ? 4 : 0);
   draw();
 }

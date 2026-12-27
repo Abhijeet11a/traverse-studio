@@ -56,7 +56,7 @@ dialog.editing {
 }
 .looks {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin-block: 8px;
 }
@@ -222,6 +222,7 @@ a.button {
 .looks button span {
   width: 100%;
 }
+.swatch.earth {background:linear-gradient(#071126,#225c78 32%,#859362);color:white}
 .swatch.voyage {
   background: linear-gradient(150deg, #a5d5e4, #15405a);
   color: white;

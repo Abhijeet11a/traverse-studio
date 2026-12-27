@@ -40,6 +40,16 @@ export function readProject() {
         year: stored.settings.year,
         radiusKm: 0,
       });
+      if (stored.source === 'Manual itinerary') {
+        for (const [i, row] of stays.entries()) {
+          const saved = stored.stays[i];
+          if (saved?.start !== row.start) continue;
+          row.leg = saved.leg;
+          row.country = saved.country;
+          if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(saved.photo))
+            row.photo = saved.photo;
+        }
+      }
       pruneSelections(stored.settings, stays);
       return {
         ...stored,
@@ -54,7 +64,7 @@ export function readProject() {
     schema: 1,
     source: 'Demo journey',
     demo: true,
-    settings: { ...initialSettings, style: 'voyage' },
+    settings: { ...initialSettings, style: 'earth' },
     stays: demoJourney(),
   };
 }
@@ -98,7 +108,9 @@ export function updateStay(stays, index, stay, year) {
       ? rows[index].recordedMs
       : undefined,
     outings:
-      rows[index].lat === stay.lat && rows[index].lng === stay.lng ? rows[index].outings : undefined,
+      rows[index].lat === stay.lat && rows[index].lng === stay.lng
+        ? rows[index].outings
+        : undefined,
     visits:
       rows[index].lat === stay.lat && rows[index].lng === stay.lng ? rows[index].visits : undefined,
   };

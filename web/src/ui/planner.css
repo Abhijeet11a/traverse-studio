@@ -1,0 +1,93 @@
+#manual-pane {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+}
+.destination {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.destination :is(.legs, .picture) {
+  grid-column: 1/-1;
+}
+.destination :is(.order, .legs, .picture) {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.destination button {
+  min-width: 40px;
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+.destination .legs button {
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.75rem;
+  padding: 7px 1px;
+}
+.destination .legs svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.destination [aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--inverse);
+}
+.destination .picture button {
+  font-size: 0.85rem;
+}
+.picture img,
+.visit-photo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+#manual-pane.timeline-help {
+  background: none;
+  padding: 0;
+}
+#manual-pane .field {
+  margin: 0;
+}
+[data-welcome] footer {
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 20px;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+.footer-links button {
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+html:not([data-welcome]) .footer-links {
+  display: none;
+}
+@media (max-width: 480px) {
+  .destination .order button {
+    min-width: 34px;
+    padding: 0;
+  }
+  [data-welcome] footer {
+    justify-content: center;
+  }
+}

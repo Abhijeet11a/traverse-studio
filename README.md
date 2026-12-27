@@ -118,13 +118,14 @@ For a longer example, open the [world tour CSV](examples/world.csv). To test att
 
 ### Enter stays manually
 
-1. Choose **Enter trips manually**, set the year and select **Create itinerary**.
-2. Enter your starting city. Leave both coordinate fields blank to use the offline city lookup.
-3. Select **Save stay**. The first city fills the year until you add other destinations.
-4. Open **Itinerary → Add stay**. Enter the next city and its arrival and departure times in UTC.
-5. Save the stay and repeat for the rest of the journey. Use the pencil beside a stay to correct its dates, name or coordinates.
+1. Choose **Build a route** and enter the starting city. Add the country code to disambiguate cities, for example Paris, FR.
+2. Select **Add stay** for each destination. Choose Flight, Car, Train, Ferry or Walk for the incoming leg. Use the arrows to reorder stops or the cross to remove one.
+3. Optionally choose **Add photo**. JPEG, PNG and WebP files up to 8 MB are converted to local, reduced-size itinerary thumbnails. Photos are excluded from the film and are lost if you clear site data.
+4. Choose **Save itinerary**. Open **Itinerary** to add or edit stops. Manual stops share the film time equally. Internal playback dates are synthetic and do not represent actual visits.
 
-**How dates work.** Departure dates are exclusive. A stay from March 5 to March 9 covers four days. Traverse converts timestamps with time-zone offsets to UTC, so a visit near midnight can appear on an adjacent date. The first and last stays extend to the year boundaries, and gaps extend the preceding stay for continuous playback.
+The Earth look uses shaded relief, progressive routes and an automatic overview. Country flags may display as two letters on devices without flag glyphs. Transport symbols represent the selected mode, and lines show approximate connections. Run `node scripts/manual-check.mjs` after building to exercise this workflow.
+
+**Dated imports.** Departure dates are exclusive. A stay from March 5 to March 9 covers four days. Traverse converts timestamps with time-zone offsets to UTC, so a visit near midnight can appear on an adjacent date. The first and last stays extend to the year boundaries, and gaps extend the preceding stay for continuous playback.
 
 ## Review your journey
 

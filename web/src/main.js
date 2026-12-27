@@ -1,3 +1,4 @@
+import { planner } from './ui/planner.js';
 import { showNearby } from './ui/nearby.js';
 import { showOutings } from './ui/outings.js';
 import { pruneSelections, localFor } from './core/landmarks.js';
@@ -68,9 +69,13 @@ function save() {
 function commit(stays, source, year = project.settings.year) {
   if (source !== 'Edited itinerary') {
     const demo = ['Demo journey', 'Visit demo', 'World tour'].includes(source);
-    if (demo) project.settings = { ...initialSettings, style: 'voyage' };
+    if (demo) project.settings = { ...initialSettings, style: 'earth' };
     project.demo = demo;
     if (view() !== 'studio') location.hash = 'studio';
+    if(source!=='Manual itinerary' && project.source==='Manual itinerary') {
+      project.settings.hud=true;
+      project.settings.title='My year in motion';
+    }
     project.settings.trips = [];
     project.settings.filmScope = 'year';
     toggleTrips(false);
@@ -124,6 +129,7 @@ const view = () => {
 };
 let activeStay = 0;
 function period(s) {
+  if(s.leg)return escape(s.leg);
   const end = new Date(s.end);
   if (end.getUTCFullYear() > project.settings.year) end.setTime(+end - 1);
   return shortDate.format(new Date(s.start)) + ' – ' + shortDate.format(end);
@@ -171,10 +177,10 @@ function renderTable() {
           name +
           '</b><small>' +
           period(stay) +
-          ' · ' +
-          length +
+          (stay.leg ? '' : ' · '+length) +
           (stay.recordedMs ? ' recorded' : '') +
           '</small></button>' +
+          (stay.photo ? '<img class="visit-photo" alt="Visit photo" src="'+escape(stay.photo)+'">' : '') +
           zoom +
           '<button class="icon-button" data-edit="' +
           index +
@@ -187,6 +193,7 @@ function renderTable() {
       })
       .join('') || '<li class="empty">Add a stay or import a timeline to begin.</li>';
   $('row-count').textContent = rows.length + (rows.length === 1 ? ' stay' : ' stays');
+  $('year-button').hidden=project.source==='Manual itinerary';
   $('year-label').textContent = project.settings.year;
   $('page-count').textContent = rows.length
     ? first + 1 + '–' + Math.min(rows.length, first + pageSize) + ' of ' + rows.length
@@ -232,7 +239,8 @@ function renderScenes() {
   const { rows, indices, scenes, cfg } = player.plan;
   $('film-scope').textContent = scopeLabel(player.plan) + ' · Trips & pace';
   $('film-scope').disabled = !rows.length;
-  $('film-scope').hidden = !rows.length;
+  $('film-scope').hidden = !rows.length || project.source==='Manual itinerary';
+  $('trips-toggle').hidden = project.source==='Manual itinerary';
   $('trip-strip').hidden = !rows.length;
   $('scene-count').textContent = rows.length + (rows.length === 1 ? ' scene' : ' scenes');
   const stamps = rows.map((s, i) => {
@@ -346,7 +354,9 @@ function btn(label, id, primary = false, type = 'button') {
 }
 const errors = '<p class="error" id="form-error" role="alert"></p>';
 
-function importDialog(start) {
+function importDialog(start, editIndex) {
+  let collect;
+  const editing=editIndex!==undefined;
   let mode = 'file';
   openDialog(
     start === 'paste' ? 'Plan an itinerary' : start === 'manual' ? 'Enter trips manually' : 'Import timeline',
@@ -377,13 +387,7 @@ function importDialog(start) {
         'Itinerary CSV or text',
         '<textarea id="paste" rows="5" placeholder="start,end,place&#10;2026-01-01,2026-02-01,Paris&#10;2026-02-01,2026-03-14,Tokyo"></textarea>',
       ) +
-      `</div><div id="manual-pane" hidden class="timeline-help">
-        <ol>
-          <li>Choose a <strong>Recap year</strong> and select <strong>Create itinerary</strong>.</li>
-          <li>Enter your starting city and select <strong>Save stay</strong>. This first stay covers the year.</li>
-          <li>For each trip, use <strong>Itinerary → Add stay</strong>. Enter the destination and arrival and departure times in UTC, then select <strong>Save stay</strong>.</li>
-        </ol>
-      </div><div class="form-grid">` +
+      `</div><div id="manual-pane" hidden class="timeline-help"></div><div class="form-grid">` +
       field(
         'Recap year',
         '<input id="import-year" required type="number" min="1000" max="9998" value="' +
@@ -410,15 +414,26 @@ function importDialog(start) {
       $(t + '-pane').hidden = t !== next;
       $(t + '-tab').setAttribute('aria-selected', String(t === next));
     }
-    $('radius').disabled = mode === 'manual';
-    $('submit-import').textContent = mode === 'manual' ? 'Create itinerary' :
+    const manual=mode==='manual';
+    $('import-year').closest('.form-grid').hidden=manual;
+    $('import-year').disabled=$('radius').disabled=manual;
+    $('start-format').closest('label').hidden=manual;
+    if(manual && !collect){
+      const initial=editing?[...project.stays]:[];
+      if(editIndex===null)initial.push({placeName:''});
+      collect=planner($('manual-pane'),initial,editIndex??Math.max(0,initial.length-1));
+    }
+    if(editing)body.querySelector('.tabs').hidden=true;
+    for(const id of ['load-sample','load-visits','load-world'])$(id).hidden=manual||typeof start==='string';
+
+    $('submit-import').textContent = mode === 'manual' ? 'Save itinerary' :
       mode === 'paste' && typeof start === 'string' ? 'Build itinerary' : 'Import itinerary';
     $('form-error').textContent = '';
   }
   for (const t of ['file', 'paste', 'manual']) $(t + '-tab').onclick = () => tab(t);
   if (start === 'manual' || start === 'paste') tab(start);
   if (typeof start === 'string') {
-    body.querySelector('.intro').textContent = hasSavedTrip()
+    body.querySelector('.intro').textContent = editing ? 'Arrange your stops. Photos stay in this itinerary on your device.' : hasSavedTrip()
       ? 'Starting a new itinerary replaces your saved trip on this device.'
       : 'Your itinerary stays on this device.';
     for (const id of ['load-sample', 'load-visits', 'load-world']) $(id).hidden = true;
@@ -468,9 +483,23 @@ function importDialog(start) {
     const year = Number($('import-year').value),
       file = $('file').files[0];
     if (mode === 'manual') {
-      applyFormat(project.settings, $('start-format').value);
-      commit([], 'My itinerary', year);
-      stayDialog();
+      setBusy(true);
+      try {
+        const rows=await collect(project.settings.year);
+        project.settings={...(editing?project.settings:{...initialSettings,style:'earth',title:'My journey'}),hud:false};
+        if(editing){
+          const captions={};
+          for(const row of rows){
+            const old=project.settings.captions?.[row.priorStart];
+            if(old)captions[row.start]=old;
+            delete row.priorStart;
+          }
+          project.settings.captions=captions;
+          project.stays=rows;
+          activeStay=page=0;
+          save();refresh();dialog.close();
+        }else commit(rows,'Manual itinerary');
+      }catch(error){showError(error)}finally{setBusy(false)}
       return;
     }
     if (mode === 'file' && !file) {
@@ -504,6 +533,7 @@ function importDialog(start) {
   };
 }
 function stayDialog(index = null) {
+  if(project.source==='Manual itinerary')return importDialog('manual',index);
   const year = project.settings.year,
     rows = project.stays,
     current = rows[index];
@@ -817,6 +847,20 @@ $('help').onclick = () =>
     'Studio guide',
     '<div class="help-copy"><p>Play the global demo, or use <strong>Import timeline</strong> to open your own file. Select a year during import. You can also paste CSV or start an empty manual itinerary.</p><p>Open Itinerary and choose a stay to focus the map. In Film, select a scene to move the playhead. Use the pencil to edit a stay and the sliders above the film to change its timing.</p><p>Use <strong>City zoom</strong> on a stay to add local stops you recorded for at least 15 minutes. You can edit the suggested area names and leave any stop out. Arrival and departure show the film calendar. Recorded duration only counts actual stops.</p><p>In Itinerary or Edit film, open <strong>Trips</strong> to select one or more trips, or choose a custom range. In <strong>Full year</strong>, check the trips you want to slow down. In <strong>Trips only</strong>, check the trips to include. Extra seconds per stop carry over when switching modes. Suggestions use returns to a recurring location and can be wrong.</p><p>Open <strong>Visited places</strong> to choose sights matched to recorded Timeline stops. Check each match before adding it. Only checked sights appear in your film.</p><p>The studio saves the itinerary, matched visits and film settings locally on this device. Clear app or site data to remove them. The original JSON and music are never saved in the project. Sharing sends the film to the destination you choose. Guide links open Wikivoyage. Calendar boundaries are calculated in UTC. Distances are straight-line estimates between successive stays.</p><p>Edit film changes the title, captions, camera, colors and timing. The MP4 opens on the animated map. Share film opens the system share sheet when available.</p><p>Atlas data from Natural Earth. Offline city names from GeoNames under CC BY 4.0. <a href="./data/cities-LICENSE.txt" target="_blank" rel="noopener">City data credits</a> · <a href="./data/districts-LICENSE.txt" target="_blank" rel="noopener">geoBoundaries district data (ODbL)</a></p></div>',
   );
+const pages = {
+  'Features':'Plan stops in order, choose your transport or import Google Timeline. Preview the route and export a portrait film.',
+  'How it works':'Start with a city, add stays, then choose Save itinerary. Open Film to preview. Choose Export film and keep this tab open until the MP4 is ready.',
+  'FAQ':'Can I work offline? After the editor and maps have been cached, yes. Can I edit while exporting? Choose Keep editing. Reloading cancels the export.',
+  'Privacy':'Trips and small photo previews stay in this browser or app. Clearing site data removes them. Hosting requests fetch public assets. Sharing a film sends it to the destination you choose.',
+  'Terms':'Use only content you have permission to share. Verify approximate routes and place matches before publishing. Keep a separate copy of your source files.',
+  'About':'Traverse is a local-first travel film editor. Its atlas uses Natural Earth data and its city search uses GeoNames. Open Studio guide for data credits.'
+};
+for(const [title,copy] of Object.entries(pages)){
+  const link=document.createElement('button');
+  link.textContent=title;
+  link.onclick=()=>openDialog(title,'<p>'+copy+'</p>');
+  document.querySelector('.footer-links').append(link);
+}
 addEventListener('hashchange', route);
 refresh();
 route();

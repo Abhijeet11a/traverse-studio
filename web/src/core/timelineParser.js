@@ -103,6 +103,7 @@ function groupStays(candidates, lower, upper, radiusKm, index) {
       placeName,
       lat: point.lat,
       lng: point.lng,
+      ...(/^[A-Z]{2}$/.test(row.country) ? {country:row.country} : {}),
       ...(row.outings?.length ? { outings: row.outings } : {}),
       ...(row.recordedMs ? { recordedMs: row.recordedMs } : {}),
       start: boundary,

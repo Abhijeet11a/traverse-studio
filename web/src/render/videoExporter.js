@@ -58,7 +58,8 @@ async function createSoftwareWriter({ fps }) {
 }
 
 async function runWorker(stays, timing, map, { signal, onProgress, onStage }) {
-  const relief = await createImageBitmap(map.relief);
+  const earthMode = timing.style === 'earth' && map.earth;
+  const relief = await createImageBitmap(earthMode ? map.earth : map.relief);
   let abort, worker;
   try {
     signal?.throwIfAborted();
@@ -74,7 +75,10 @@ async function runWorker(stays, timing, map, { signal, onProgress, onStage }) {
         else if (data.failed) reject(new Error('Worker unavailable.'));
         else onProgress(data.progress);
       };
-      worker.postMessage({ stays, timing, map: { world: map.world, relief } }, [relief]);
+      worker.postMessage(
+        { stays, timing, map: earthMode ? { earth: relief } : { world: map.world, relief } },
+        [relief],
+      );
     });
   } finally {
     if (abort) signal?.removeEventListener('abort', abort);

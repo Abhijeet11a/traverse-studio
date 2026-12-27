@@ -1,3 +1,5 @@
+import {earthFrame} from './earth.js';
+import {legs} from '../core/legs.js';
 import { drawPolar, drawJourney, polarLayout } from './atlas.js';
 import { displayedFor } from '../core/landmarks.js';
 import { drawLandmarks } from './landmarks.js';
@@ -48,8 +50,8 @@ export async function loadMapAssets(baseURL = new URL('data/', document.baseURI)
     });
     assetRequests.set(
       base.href,
-      Promise.all([response, texture])
-        .then(([world, relief]) => ({ world, relief }))
+      Promise.all([response, texture, (async()=>{const img=new Image();img.src=new URL('earth.jpg',base).href;try{await img.decode();return img}catch{return null}})()])
+        .then(([world, relief, earth]) => ({ world, relief, earth }))
         .catch((error) => {
           assetRequests.delete(base.href);
           throw error;
@@ -572,6 +574,7 @@ export function renderFrame(canvas, stays, settings, frameIndex, assets) {
   const fps = settings.fps || 60;
   const timeline = videoTimeline(stays, settings);
   const state = getCameraAndAvatarState(frameIndex / fps, timeline);
+  if(settings.style==='earth' && assets.earth && state.index>=0)return earthFrame(ctx,assets.earth,timeline,state,frameIndex/fps,settings);
   if (settings.camera === 'fixed') state.camera = timeline.overview;
   const voyage = settings.style === 'voyage';
   if (voyage && settings.camera !== 'fixed' && state.index === 0 && state.phase === 'ZOOM_IN') {
@@ -643,7 +646,17 @@ export function renderFrame(canvas, stays, settings, frameIndex, assets) {
   }
   if (state.avatar) {
     const [x, y] = p.point(state.avatar.lng, state.avatar.lat);
-    if (voyage) {
+    const mode = state.phase==='TRAVEL' && stays[state.index+1]?.leg;
+    if(mode && Object.hasOwn(legs,mode) && typeof Path2D!=='undefined'){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.fillStyle='#073e40';
+      ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();
+      ctx.translate(-12,-12);
+      ctx.strokeStyle='white';ctx.lineWidth=2;
+      ctx.stroke(new Path2D(legs[mode]));
+      ctx.restore();
+    }else     if (voyage) {
       ctx.fillStyle = '#ff775744';
       ctx.beginPath();
       ctx.arc(x, y, 19, 0, Math.PI * 2);
